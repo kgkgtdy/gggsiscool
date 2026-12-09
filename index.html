@@ -1,0 +1,3449 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <script src="backend/config.js"></script>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>New Tab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/jpeg" href="imgs/newtab.png">
+<link rel="stylesheet" href="Gmas/TemplateData/style.css">
+
+<script>
+  const isGGGSPlayer =
+    window.GGGS_PLAYER === true ||
+    new URLSearchParams(location.search).get("gggsPlayer") === "1";
+
+  document.documentElement.classList.add(
+    isGGGSPlayer ? "player-mode" : "hub-mode"
+  );
+</script>
+
+<style>
+  :root {
+    color-scheme: dark;
+    --surface: #141721;
+    --panel: #1c2030;
+    --line: #30364a;
+    --text: #f1f3fb;
+    --muted: #a1abc2;
+    --accent: #b7a1ff;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: #10121b;
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .hub-mode #game-root,
+  .player-mode #gggs-browser {
+    display: none;
+  }
+
+  #gggs-browser {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .browser-top {
+    background: #10131d;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tab-strip {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 16px 0;
+  }
+
+  .brand {
+    padding: 0 12px 8px 0;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 850;
+    letter-spacing: 2px;
+  }
+
+  #browser-tabs {
+    display: flex;
+    align-self: stretch;
+    gap: 6px;
+    overflow-x: auto;
+    flex: 1;
+  }
+
+  .browser-tab {
+    display: flex;
+    align-items: center;
+    min-width: 150px;
+    max-width: 230px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    background: #181c29;
+  }
+
+  .browser-tab.active {
+    background: #252b3c;
+    border-color: var(--line);
+  }
+
+  .tab-select {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  .tab-select,
+  .tab-close {
+    border: none;
+    background: transparent;
+    color: var(--text);
+  }
+
+  .tab-close {
+    padding: 8px 12px;
+    color: var(--muted);
+  }
+
+  .tab-close:hover {
+    color: white;
+  }
+
+  .quiet-button {
+    padding: 9px 13px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--text);
+    background: #202536;
+  }
+
+  .quiet-button:hover {
+    background: #30374d;
+  }
+
+  .quiet-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 11px 16px;
+    background: #252b3c;
+  }
+
+  #address-form {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #browser-address {
+    width: 100%;
+    border: 1px solid #39425b;
+    border-radius: 10px;
+    background: #141925;
+    color: #e1e5f5;
+    padding: 11px 16px;
+  }
+
+  #browser-views {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .browser-view {
+    height: 100%;
+    overflow: auto;
+    background:
+      radial-gradient(ellipse at 75% 0%, #282140 0%, transparent 55%),
+      #10121b;
+  }
+
+  .page-content {
+    max-width: 1200px;
+    margin: auto;
+    padding: 64px 36px;
+  }
+
+  .landing-logo {
+  display: block;
+  width: clamp(160px, 28vw, 320px);
+  max-width: 100%;
+  height: auto;
+  margin: 0 0 24px;
+  object-fit: contain;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .page-content h1 {
+    margin: 16px 0;
+    font-size: clamp(36px, 6vw, 72px);
+    line-height: 1.04;
+    letter-spacing: -2px;
+  }
+
+  .page-description {
+    max-width: 620px;
+    margin-bottom: 30px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  .library-search {
+    width: 100%;
+    margin: 0 0 30px;
+    padding: 16px 19px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    color: var(--text);
+    background: #191d2b;
+  }
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+  .library-card {
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #1b2030;
+    transition: transform 160ms ease, border-color 160ms ease;
+  }
+
+  .library-card:hover {
+    transform: translateY(-4px);
+    border-color: #9b85e0;
+  }
+
+  .card-art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    background: #292e41;
+  }
+
+.card-copy {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(
+    transparent,
+    rgba(0, 0, 0, 0.88)
+  );
+  display: block;
+  padding: 12px;
+}
+
+.card-title {
+  display: block;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.card-description {
+  display: none;
+}
+
+  .app-art {
+    display: flex;
+    align-items: flex-end;
+    padding: 26px;
+    color: #ece7ff;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #393052, #222b45);
+  }
+
+  .focus-art {
+    background: linear-gradient(135deg, #234344, #222b45);
+  }
+
+  .music-collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 20px;
+}
+
+.music-track {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 20px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.music-cover {
+  display: block;
+  width: 112px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.music-details {
+  min-width: 0;
+}
+
+.music-title {
+  margin: 0 0 16px;
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.music-details audio {
+  display: block;
+  width: 100%;
+  margin: 0 0 18px;
+}
+
+.music-lyrics {
+  display: grid;
+  gap: 10px;
+}
+
+.music-lyric {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.music-lyric.is-current {
+  border-left-color: var(--accent);
+  color: var(--text);
+}
+
+@media (max-width: 540px) {
+  .music-track {
+    grid-template-columns: 1fr;
+  }
+
+  .music-cover {
+    width: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-lyric {
+    transition: none;
+  }
+}
+
+.subject-heading {
+    margin: 38px 0 18px;
+    font-size: 19px;
+  }
+
+  .credits-list {
+    display: grid;
+    gap: 16px;
+    max-width: 680px;
+  }
+
+  .credit-entry {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #1b2030;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    line-height: 1.6;
+  }
+
+  button.credit-entry {
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  button.credit-entry:hover {
+    border-color: var(--accent);
+    background: #252b3c;
+  }
+
+  .credits-dialog {
+    width: min(480px, calc(100vw - 40px));
+    max-height: calc(100dvh - 40px);
+    overflow: auto;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    font: inherit;
+  }
+
+  .credits-dialog::backdrop {
+    background: rgba(5, 7, 14, 0.76);
+  }
+
+  .credits-dialog h2 {
+    margin: 0 0 14px;
+    font-size: 22px;
+  }
+
+  .credits-dialog p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  .credits-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  .credits-dialog-actions .credits-yes {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #171224;
+  }
+
+  .notes-editor {
+    display: block;
+    width: 100%;
+    min-height: 45vh;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    background: #191e2b;
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  .timer-display {
+    margin: 36px 0;
+    font-size: clamp(70px, 16vw, 150px);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -5px;
+  }
+
+  .timer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .game-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #000;
+  }
+
+  .player-mode body {
+    overflow: hidden;
+    background: #000;
+  }
+
+  .player-mode #game-root {
+    width: 100%;
+    height: 100dvh;
+  }
+
+  .player-mode #unity-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+
+  .player-mode #unity-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #000;
+  }
+
+  .player-mode #loading-text {
+    position: fixed;
+    inset: 20px 16px auto;
+    z-index: 10;
+    margin: 0 !important;
+    padding: 16px;
+    border-radius: 12px;
+    background: #151925;
+    color: #fff !important;
+    font: 16px/1.6 system-ui, sans-serif !important;
+  }
+
+  @media (max-width: 650px) {
+    .brand {
+      display: none;
+    }
+
+    .toolbar {
+      flex-wrap: wrap;
+    }
+
+    #address-form {
+      order: 2;
+      flex-basis: 100%;
+    }
+
+    .page-content {
+      padding: 38px 20px;
+    }
+
+    .library-grid {
+  grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  gap: 10px;
+}
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .library-card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+      transition: none;
+    }
+  }
+</style>
+
+<style>
+  .account-art {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #393052, #222b45);
+  }
+
+  .account-art::after {
+    content: "";
+    display: block;
+    width: 58%;
+    height: 58%;
+    background: #ece7ff;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='21' r='10' fill='none' stroke='black' stroke-width='3'/%3E%3Cpath d='M12 54v-5c0-10 9-17 20-17s20 7 20 17v5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='21' r='10' fill='none' stroke='black' stroke-width='3'/%3E%3Cpath d='M12 54v-5c0-10 9-17 20-17s20 7 20 17v5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  #gggs-account-dialog {
+    width: min(420px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: 26px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    box-shadow: 0 24px 80px rgb(0 0 0 / 40%);
+  }
+
+  #gggs-account-dialog::backdrop {
+    background: rgb(5 7 14 / 76%);
+  }
+
+  #gggs-account-dialog h2 {
+    margin: 0 0 20px;
+    font-size: 24px;
+  }
+
+  #gggs-account-form {
+    display: grid;
+    gap: 12px;
+  }
+
+  #gggs-account-form label {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  #gggs-account-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .gggs-account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  #gggs-account-dialog .account-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #171224;
+  }
+
+  #gggs-account-status {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  #gggs-account-status:empty {
+    display: none;
+  }
+
+  #gggs-account-dialog [hidden] {
+    display: none !important;
+  }
+</style>
+<link rel="stylesheet" href="backend/community.css">
+<script>
+(() => {
+  let savedTitle = null;
+  let savedIcons = [];
+
+  const hiddenIcon = document.createElement("link");
+  hiddenIcon.rel = "icon";
+  hiddenIcon.type = "image/png";
+  hiddenIcon.href = "imgs/newtab.png";
+
+  function updateTabAppearance() {
+    if (document.hidden) {
+      if (savedTitle !== null) return;
+
+      savedTitle = document.title;
+      savedIcons = Array.from(
+        document.head.querySelectorAll('link[rel~="icon"]')
+      );
+
+      for (const icon of savedIcons) {
+        icon.remove();
+      }
+
+      document.title = "New Tab";
+      document.head.append(hiddenIcon);
+    } else {
+      if (savedTitle === null) return;
+
+      document.title = savedTitle;
+      hiddenIcon.remove();
+
+      for (const icon of savedIcons) {
+        document.head.append(icon);
+      }
+
+      savedTitle = null;
+      savedIcons = [];
+    }
+  }
+
+  function initializeTabAppearance() {
+    document.addEventListener(
+      "visibilitychange",
+      updateTabAppearance
+    );
+
+    updateTabAppearance();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeTabAppearance,
+      { once: true }
+    );
+  } else {
+    initializeTabAppearance();
+  }
+})();
+</script>
+</head>
+
+<body>
+  <div id="gggs-browser">
+    <header class="browser-top">
+      <div class="tab-strip">
+<div class="brand">
+  <span class="gggs-brand-stack">
+    <span class="gggs-brand-row">
+      <span>GGGS</span>
+      <span
+        id="gggs-fps"
+        data-no-scramble
+        title="Active iframe animation-loop FPS"
+      >-- FPS</span>
+    </span>
+
+    <span class="gggs-version">counting now, starting at v20, is at: v42</span>
+  </span>
+</div>
+        <div id="browser-tabs" role="tablist" aria-label="Open pages"></div>
+        <button id="new-tab" class="quiet-button" type="button">
+          New tab
+        </button>
+      </div>
+
+      <nav class="toolbar" aria-label="Browser navigation">
+        <button id="nav-back" class="quiet-button" type="button">
+          Back
+        </button>
+        <button id="nav-forward" class="quiet-button" type="button">
+          Forward
+        </button>
+        <button id="nav-reload" class="quiet-button" type="button">
+          Reload
+        </button>
+
+        <form id="address-form">
+          <input
+            id="browser-address"
+            aria-label="Internal address"
+            autocomplete="off"
+            spellcheck="false"
+            value="gggs://landing"
+          >
+        </form>
+
+        <button
+          class="quiet-button"
+          type="button"
+          data-navigate="gggs://landing"
+        >
+          Home
+        </button>
+      </nav>
+    </header>
+
+    <main id="browser-views"></main>
+  </div>
+
+  <div id="game-root">
+        <div
+      id="loading-text"
+      style="
+        color: black;
+        font-size: 48px;
+        font-family: cursive;
+        text-align: center;
+        margin-top: 20px;
+      "
+    >
+      LOADING...
+    </div>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=960 height=600></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+    </div>
+
+</div>
+
+<script>
+const gamse = "G" + "a" + "m" + "e" + "s";
+const gamse2 = "g" + "a" + "m" + "e" + "s";
+  if (!isGGGSPlayer) {
+    initializeGGGS();
+  }
+
+  function initializeGGGS() {
+    const tabStrip = document.querySelector("#browser-tabs");
+    const views = document.querySelector("#browser-views");
+    const address = document.querySelector("#browser-address");
+    const backButton = document.querySelector("#nav-back");
+    const forwardButton = document.querySelector("#nav-forward");
+
+    const tabs = [];
+    let activeId = null;
+    let nextId = 1;
+
+const titles = {
+  [`gggs://${gamse2}/2048`]: "2048",
+  [`gggs://${gamse2}/popcat-classic`]: "Popcat Classic",
+  [`gggs://${gamse2}/infinite-craft`]: "Infinite Craft",
+  [`gggs://${gamse2}/boxes-and-mechanisms`]: "Boxes and Mechanisms",
+  [`gggs://${gamse2}/bloxorz`]: "Bloxorz",
+  [`gggs://${gamse2}/labubu-rides-a-cart`]: "Labubu Rides a Cart",
+  "gggs://music": "Music",
+  [`gggs://${gamse2}/slope`]: "Slope",
+  [`gggs://${gamse2}/love-tester`]: "Love Tester",
+  [`gggs://${gamse2}/minecraft-pocket-edition`]: "Minecraft Pocket Edition",
+  [`gggs://${gamse2}/geometry-dash`]: "Geometry Dash",
+  "gggs://landing": "Home",
+  "gggs://credits": "Credits",
+[`gggs://${gamse2}`]: gamse,
+  [`gggs://${gamse2}/baby-musical-instruments`]: "Baby Musical Instruments",
+  "gggs://apps": "Apps",
+  "gggs://apps/notes": "Notes",
+  [`gggs://${gamse2}/baldi-plus`]: "Baldi's Basics Plus",
+  [`gggs://${gamse2}/drive-mad`]: "Drive Mad",
+  [`gggs://${gamse2}/minecraft-1-5-2`]: "Minecraft 1.5.2",
+  [`gggs://${gamse2}/tunnel-rush`]: "Tunnel Rush",
+  [`gggs://${gamse2}/flappy-bird`]: "Flappy Bird",
+  [`gggs://${gamse2}/eaglercraft-26-2`]: "Eaglercraft 26.2",
+  "gggs://apps/notes": "Notes",
+  "gggs://apps/focus": "Focus Timer"
+};
+
+
+const catalog = [
+  {
+    title: "Baldi's Basics Plus",
+    description: "Open Baldi's Basics Plus.",
+    route: `gggs://${gamse2}/baldi-plus`,
+    category: gamse2,
+    image: "imgs/baldiplus.webp",
+  },
+{
+  title: "Drive Mad",
+  description: "Open Drive Mad.",
+  route: `gggs://${gamse2}/drive-mad`,
+  category: gamse2,
+  image: "imgs/drivemad.jpeg",
+},
+{
+  title: "Minecraft 1.5.2",
+  description: "Open Minecraft 1.5.2.",
+  route: `gggs://${gamse2}/minecraft-1-5-2`,
+  category: gamse2,
+  image: "imgs/1.5.2-mc.png"
+},
+{
+  title: "Tunnel Rush",
+  description: "Open Tunnel Rush.",
+  route: `gggs://${gamse2}/tunnel-rush`,
+  category: gamse2,
+  image: "imgs/tr.jpeg"
+},
+{
+  title: "Flappy Bird",
+  description: "Open Flappy Bird.",
+  route: `gggs://${gamse2}/flappy-bird`,
+  category: gamse2,
+  image: "imgs/fb.jpeg"
+},
+{
+  title: "Eaglercraft 26.2",
+  description: "Open Eaglercraft 26.2.",
+  route: `gggs://${gamse2}/eaglercraft-26-2`,
+  category: gamse2,
+  image: "imgs/26.2-mc.png"
+},
+{
+  title: "Baby Musical Instruments",
+  description: "Open Baby Musical Instruments.",
+  route: `gggs://${gamse2}/baby-musical-instruments`,
+  category: gamse2,
+    image: "imgs/bm.png"
+},
+{
+  title: "Geometry Dash",
+  description: "Open Geometry Dash.",
+  route: `gggs://${gamse2}/geometry-dash`,
+  category: gamse2,
+  image: "imgs/gd.jpeg"
+},
+{
+  title: "Minecraft Pocket Edition",
+  description: "Open Minecraft Pocket Edition.",
+  route: `gggs://${gamse2}/minecraft-pocket-edition`,
+  category: gamse2,
+  image: "imgs/pe-mc.png"
+},
+
+  {
+    title: "Love Tester",
+    description: "Open Love Tester.",
+    route: `gggs://${gamse2}/love-tester`,
+    category: gamse2,
+    image: "imgs/lt.png"
+  },
+  
+    {
+    title: "Slope",
+    description: "Open Slope.",
+    route: `gggs://${gamse2}/slope`,
+    category: gamse2,
+    image: "imgs/slope.jpeg"
+  },
+  
+    {
+    title: "Labubu Rides a Cart",
+    description: "Open Labubu Rides a Cart.",
+    route: `gggs://${gamse2}/labubu-rides-a-cart`,
+    category: gamse2,
+    image: "imgs/lrac.jpeg"
+  },
+  
+    {
+    title: "Bloxorz",
+    description: "Roll the block into the goal.",
+    route: `gggs://${gamse2}/bloxorz`,
+    category: gamse2,
+    image: "imgs/bloxorz.png"
+  },
+  
+    {
+    title: "Boxes and Mechanisms",
+    description: "Open Boxes and Mechanisms.",
+    route: `gggs://${gamse2}/boxes-and-mechanisms`,
+    category: gamse2,
+    image: "imgs/bam.webp"
+  },
+
+  {
+    title: "Infinite Craft",
+    description: "Merge elements and discover new creations.",
+    route: `gggs://${gamse2}/infinite-craft`,
+    category: gamse2,
+    image: "imgs/ic.png"
+  },
+  
+    {
+    title: "2048",
+    description: "Combine matching numbers and reach 2048.",
+    route: `gggs://${gamse2}/2048`,
+    category: gamse2,
+    image: "imgs/2048.png"
+  },
+
+    {
+    title: "Popcat Classic",
+    description: "Pop as fast as you can.",
+    route: `gggs://${gamse2}/popcat-classic`,
+    category: gamse2,
+    image: "Gmas/PopcatClassic/imgs/og-card.jpg"
+  },
+  
+
+{
+  title: "about:blank",
+  description: "Open GGGS in a separate tab about blank tab.",
+  route: "gggs://apps/about-blank",
+  category: "apps",
+  image: "imgs/ab.jpeg",
+  action: "open-gggs"
+},
+
+
+      {
+        
+        title: "Notes",
+        description: "A quiet space for ideas and class notes.",
+        route: "gggs://apps/notes",
+        category: "apps",
+        artClass: "",
+        artLabel: "Aa"
+      },
+      {
+        title: "Focus Timer",
+        description: "A 25-minute session, one task at a time.",
+        route: "gggs://apps/focus",
+        category: "apps",
+        artClass: "focus-art",
+        artLabel: "25:00"
+      }
+    ];
+
+    function currentTab() {
+      return tabs.find((tab) => tab.id === activeId);
+    }
+
+    function currentRoute(tab) {
+      return tab.history[tab.index];
+    }
+
+    function updateChrome() {
+      tabStrip.replaceChildren();
+
+      for (const tab of tabs) {
+        const active = tab.id === activeId;
+        tab.view.hidden = !active;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "browser-tab" + (active ? " active" : "");
+
+        const select = document.createElement("button");
+        select.type = "button";
+        select.className = "tab-select";
+        select.setAttribute("role", "tab");
+        select.setAttribute("aria-selected", String(active));
+
+const tabRoute = currentRoute(tab);
+select.textContent = titles[tabRoute] || `Missing title: ${tabRoute}`;
+select.title = tabRoute;
+
+if (!titles[tabRoute]) {
+  console.warn("Missing tab title for route:", tabRoute);
+}
+
+select.addEventListener("click", () => {
+  activeId = tab.id;
+  updateChrome();
+});
+
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "tab-close";
+        close.textContent = "×";
+        close.setAttribute("aria-label", `Close ${select.textContent}`);
+        close.addEventListener("click", () => closeTab(tab.id));
+
+        wrapper.append(select, close);
+        tabStrip.append(wrapper);
+      }
+
+      const active = currentTab();
+      address.value = currentRoute(active);
+      backButton.disabled = active.index === 0;
+      forwardButton.disabled = active.index === active.history.length - 1;
+    }
+
+    function openTab(route, activate = true) {
+      const view = document.createElement("section");
+      view.className = "browser-view";
+      views.append(view);
+
+      const tab = {
+        id: nextId++,
+        history: [route],
+        index: 0,
+        view,
+        cleanup: null
+      };
+
+      tabs.push(tab);
+
+      if (activate || activeId === null) {
+        activeId = tab.id;
+      }
+
+      renderPage(tab);
+      updateChrome();
+    }
+
+    function closeTab(id) {
+      const index = tabs.findIndex((tab) => tab.id === id);
+      if (index === -1) return;
+
+      const tab = tabs[index];
+      if (tab.cleanup) tab.cleanup();
+      tab.view.remove();
+      tabs.splice(index, 1);
+
+      if (!tabs.length) {
+        openTab("gggs://landing");
+        return;
+      }
+
+      if (activeId === id) {
+        activeId = tabs[Math.min(index, tabs.length - 1)].id;
+      }
+
+      updateChrome();
+    }
+
+    function navigate(route) {
+      const tab = currentTab();
+      if (currentRoute(tab) === route) return;
+
+      tab.history = tab.history.slice(0, tab.index + 1);
+      tab.history.push(route);
+      tab.index++;
+      renderPage(tab);
+      updateChrome();
+    }
+
+    function pageHeader(kicker, heading, description) {
+      const content = document.createElement("div");
+      content.className = "page-content";
+
+const eyebrow = document.createElement(
+  kicker === "Goo Goo Gaga Santa" ? "img" : "div"
+);
+
+if (kicker === "Goo Goo Gaga Santa") {
+  eyebrow.className = "landing-logo";
+  eyebrow.src = "imgs/gggs-logo.png";
+  eyebrow.alt = "Goo Goo Gaga Santa gms";
+} else {
+  eyebrow.className = "eyebrow";
+  eyebrow.textContent = kicker;
+}
+
+      const title = document.createElement("h1");
+      title.textContent = heading;
+
+      const copy = document.createElement("p");
+      copy.className = "page-description";
+      copy.textContent = description;
+
+      content.append(eyebrow, title, copy);
+      return content;
+    }
+
+function openGggsApp() {
+  const win = window.open("about:blank", "_blank");
+
+  if (!win) {
+    window.alert("The new tab was blocked. Allow pop-ups to open it.");
+    return;
+  }
+
+  win.document.open();
+
+  win.document.write(`
+    <!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1"
+        >
+        <title>GGGS | Study Browser</title>
+
+        <style>
+          html,
+          body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+          }
+
+          iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+          }
+        </style>
+      </head>
+
+      <body>
+        <iframe
+src="${new URL("./", location.href).href}"
+          title="GGGS"
+          allow="fullscreen; autoplay; gamepad"
+          allowfullscreen
+        ></iframe>
+      </body>
+    </html>
+  `);
+
+  win.document.close();
+  win.opener = null;
+}
+
+function makeCard(item) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "library-card";
+      card.dataset.search = item.title.toLowerCase();
+
+      if (item.image) {
+        const image = document.createElement("img");
+        image.className = "card-art";
+        image.src = item.image;
+        image.alt = item.title;
+        image.loading = "lazy";
+        card.append(image);
+      } else {
+        const art = document.createElement("span");
+        art.className = `card-art app-art ${item.artClass || ""}`;
+        art.textContent = item.artLabel || item.title;
+        card.append(art);
+      }
+
+      const copy = document.createElement("span");
+      copy.className = "card-copy";
+
+      const title = document.createElement("span");
+      title.className = "card-title";
+      title.textContent = item.title;
+
+      const description = document.createElement("span");
+      description.className = "card-description";
+      description.textContent = item.description;
+
+      copy.append(title, description);
+      card.append(copy);
+
+card.addEventListener("click", () => {
+  if (item.action === "open-account") {
+    window.openGGGSAccount();
+    return;
+  }
+
+  if (item.action === "open-profiles") {
+    window.openGGGSProfiles();
+    return;
+  }
+  if (item.action === "open-account") {
+    window.openGGGSAccount();
+    return;
+  }
+  if (item.action === "open-gggs") {
+    openGggsApp();
+    return;
+  }
+        const existing = tabs.find(
+          (tab) => currentRoute(tab) === item.route
+        );
+
+        if (existing) {
+          activeId = existing.id;
+          updateChrome();
+        } else {
+          openTab(item.route);
+        }
+      });
+
+      return card;
+    }
+
+    function addGrid(content, items) {
+      const grid = document.createElement("div");
+      grid.className = "library-grid";
+      items.forEach((item) => grid.append(makeCard(item)));
+      content.append(grid);
+      return grid;
+    }
+
+    function addSearch(content, grid) {
+      const input = document.createElement("input");
+      input.className = "library-search";
+      input.placeholder = "Search this collection";
+      input.setAttribute("aria-label", "Search collection");
+
+      input.addEventListener("input", () => {
+        const query = input.value.trim().toLowerCase();
+
+        for (const card of grid.children) {
+          card.hidden = !card.dataset.search.includes(query);
+        }
+      });
+
+      content.insertBefore(input, grid);
+    }
+
+    function renderPage(tab) {
+      if (tab.cleanup) tab.cleanup();
+      tab.cleanup = null;
+      tab.view.replaceChildren();
+
+            const route = currentRoute(tab);
+
+if (route === `gggs://${gamse2}/2048`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "2048";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "Gmas/2048/2048-master/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/popcat-classic`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Popcat Classic";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "Gmas/PopcatClassic/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/infinite-craft`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Infinite Craft";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = "Gmas/infinite-craft/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/boxes-and-mechanisms`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Boxes and Mechanisms";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = "Gmas/bam/folder/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/bloxorz`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Bloxorz";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = "Gmas/bloxorz/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/labubu-rides-a-cart`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+
+  frame.className = "game-frame";
+  frame.title = "Labubu Rides a Cart";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = new URL(
+    "Gmas/LabubuRidesACart/labubu-cart-ride.html",
+    document.baseURI
+  ).href;
+
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/slope`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+
+  frame.className = "game-frame";
+  frame.title = "Slope";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = new URL(
+    "Gmas/Slope/Slope-v13/index.html",
+    document.baseURI
+  ).href;
+
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/love-tester`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+
+  frame.className = "game-frame";
+  frame.title = "Love Tester";
+  frame.allow = "fullscreen; autoplay";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = new URL(
+    "Gmas/LoveTester/love-tester-standalone/index.html",
+    document.baseURI
+  ).href;
+
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+
+if (route === `gggs://${gamse2}/minecraft-pocket-edition`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+
+  frame.className = "game-frame";
+  frame.title = "Minecraft Pocket Edition";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = new URL(
+    "Gmas/MCPocketEdition/MCPEweb-main/index.html",
+    document.baseURI
+  ).href;
+
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/geometry-dash`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Geometry Dash";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = new URL(
+    "Gmas/GD/index.html",
+    document.baseURI
+  ).href;
+
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+                  if (route === `gggs://${gamse2}/baby-musical-instruments`) {
+        tab.view.hidden = false;
+        tab.view.style.position = "relative";
+        tab.view.style.overflow = "hidden";
+        tab.view.style.height = "100%";
+        tab.view.style.minHeight = "0";
+
+        const frame = document.createElement("iframe");
+
+        frame.className = "game-frame";
+        frame.title = "Baby Musical Instruments";
+        frame.allow = "autoplay; fullscreen; gamepad";
+        frame.allowFullscreen = true;
+
+        frame.style.display = "block";
+        frame.style.position = "absolute";
+        frame.style.inset = "0";
+        frame.style.width = "100%";
+        frame.style.height = "100%";
+        frame.style.border = "0";
+        frame.style.visibility = "visible";
+        frame.style.opacity = "1";
+
+        tab.view.replaceChildren(frame);
+
+        let cancelled = false;
+
+        tab.cleanup = () => {
+          cancelled = true;
+          frame.remove();
+        };
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (cancelled || !frame.isConnected) {
+              return;
+            }
+
+frame.src = "Gmas/BabyMusical/baby-musical-instruments/index.html"
+          });
+        });
+
+        return;
+      }
+
+if (route === `gggs://${gamse2}/minecraft-1-5-2`) {
+  const frame = document.createElement("iframe");
+
+  frame.className = "game-frame";
+  frame.title = "Minecraft 1.5.2";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.src = new URL(
+    "Gmas/MC1.5.2/1.5.2.html",
+    document.baseURI
+  ).href;
+
+  tab.view.append(frame);
+  return;
+}
+
+if (route === `gggs://${gamse2}/tunnel-rush`) {
+  const frame = document.createElement("iframe");
+
+  frame.className = "game-frame";
+  frame.title = "Tunnel Rush";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = new URL(
+    "Gmas/TunnelRush/TunnelRush.html",
+    document.baseURI
+  ).href;
+
+  tab.view.append(frame);
+  return;
+}
+
+if (route === `gggs://${gamse2}/flappy-bird`) {
+  const frame = document.createElement("iframe");
+
+  frame.className = "game-frame";
+  frame.title = "Flappy Bird";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = "Gmas/FlappyBird/flappybird-web-main/index.html";
+
+  tab.view.append(frame);
+  return;
+}
+
+if (route === `gggs://${gamse2}/eaglercraft-26-2`) {
+  const frame = document.createElement("iframe");
+
+  frame.className = "game-frame";
+  frame.title = "Eaglercraft 26.2";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.src = new URL(
+    "Gmas/MC26.2/eaglercraft-26.2.html",
+    document.baseURI
+  ).href;
+
+  tab.view.append(frame);
+  return;
+}
+
+if (route === `gggs://${gamse2}/drive-mad`) {
+const frame = document.createElement("iframe");
+
+frame.setAttribute(
+  "sandbox",
+  [
+    "allow-downloads",
+    "allow-forms",
+    "allow-modals",
+    "allow-orientation-lock",
+    "allow-pointer-lock",
+    "allow-presentation",
+    "allow-same-origin",
+    "allow-scripts",
+    "allow-storage-access-by-user-activation",
+    "allow-top-navigation",
+    "allow-top-navigation-to-custom-protocols"
+  ].join(" ")
+);
+  frame.className = "game-frame";
+  frame.title = "Drive Mad";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.src = new URL(
+    "Gmas/DriveMad/drivemad.html",
+    document.baseURI
+  ).href;
+
+  tab.view.append(frame);
+  return;
+}
+
+      if (route === `gggs://${gamse2}/baldi-plus`) {
+        const frame = document.createElement("iframe");
+        frame.className = "game-frame";
+        frame.title = "Baldi's Basics Plus";
+        frame.allow = "fullscreen; autoplay; gamepad";
+        frame.allowFullscreen = true;
+
+        const playerURL = new URL(location.href);
+        playerURL.search = "";
+        playerURL.hash = "";
+        playerURL.searchParams.set("gggsPlayer", "1");
+        frame.src = playerURL.href;
+
+        tab.view.append(frame);
+        return;
+      }
+
+      if (route === "gggs://credits") {
+        const content = pageHeader(
+          "Contributors",
+          "Credits",
+          "The people behind Goo Goo Gaga Santa."
+        );
+
+        const list = document.createElement("div");
+        list.className = "credits-list";
+
+        const creator = document.createElement("button");
+        creator.type = "button";
+        creator.className = "credit-entry";
+        creator.textContent = "@GooGooGagaSanta: Creator";
+        creator.setAttribute("aria-haspopup", "dialog");
+
+        const idea = document.createElement("p");
+        idea.className = "credit-entry";
+        idea.textContent = "S.P (Anonymous): Idea";
+
+        const dialog = document.createElement("dialog");
+        dialog.className = "credits-dialog";
+
+        const uniqueId = "credits-warning-" + tab.id;
+
+        const heading = document.createElement("h2");
+        heading.id = uniqueId + "-title";
+        heading.textContent = "Open YouTube?";
+
+        const message = document.createElement("p");
+        message.id = uniqueId + "-message";
+        message.textContent =
+          "This will take you to YouTube. This will make the URL appear again once you click back into the tab if you deleted it. Proceed?";
+
+        dialog.setAttribute("aria-labelledby", heading.id);
+        dialog.setAttribute("aria-describedby", message.id);
+
+        const actions = document.createElement("div");
+        actions.className = "credits-dialog-actions";
+
+        const yes = document.createElement("button");
+        yes.type = "button";
+        yes.className = "quiet-button credits-yes";
+        yes.textContent = "Yes";
+
+        const no = document.createElement("button");
+        no.type = "button";
+        no.className = "quiet-button";
+        no.textContent = "No";
+        no.autofocus = true;
+
+        creator.addEventListener("click", () => {
+          if (!dialog.open) {
+            dialog.showModal();
+          }
+        });
+
+        no.addEventListener("click", () => {
+          dialog.close();
+        });
+
+        yes.addEventListener("click", () => {
+          window.open(
+            "https://www.youtube.com/channel/UCMXJnFxq2DDQuUoVLs5DrwQ",
+            "_blank",
+            "noopener,noreferrer"
+          );
+
+          dialog.close();
+        });
+
+        actions.append(yes, no);
+        dialog.append(heading, message, actions);
+        list.append(creator, idea);
+        content.append(list);
+        tab.view.append(content);
+        document.body.append(dialog);
+
+        tab.cleanup = () => {
+          if (dialog.open) {
+            dialog.close();
+          }
+
+          dialog.remove();
+        };
+
+        return;
+      }
+
+      if (route === "gggs://apps/notes") {
+        const content = pageHeader(
+          "Language Arts",
+          "Room to think.",
+          "Notes stay here while this page remains open."
+        );
+
+        const editor = document.createElement("textarea");
+        editor.className = "notes-editor";
+        editor.placeholder = "Start writing...";
+        editor.setAttribute("aria-label", "Your notes");
+
+        try {
+          editor.value = localStorage.getItem("gggs-notes") || "";
+          content.querySelector(".page-description").textContent =
+            "Notes save in this browser when local storage is available.";
+        } catch {
+          // The editor still works if storage is unavailable.
+        }
+
+        editor.addEventListener("input", () => {
+          try {
+            localStorage.setItem("gggs-notes", editor.value);
+          } catch {
+            content.querySelector(".page-description").textContent =
+              "Storage is unavailable. Keep this page open to retain your notes.";
+          }
+        });
+
+        content.append(editor);
+        tab.view.append(content);
+        return;
+      }
+
+      if (route === "gggs://apps/focus") {
+        const content = pageHeader(
+          "Study Hall",
+          "One thing at a time.",
+          "Settle into a 25-minute focus session."
+        );
+
+        const display = document.createElement("div");
+        display.className = "timer-display";
+
+        const controls = document.createElement("div");
+        controls.className = "timer-controls";
+
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "quiet-button";
+        toggle.textContent = "Start";
+
+        const reset = document.createElement("button");
+        reset.type = "button";
+        reset.className = "quiet-button";
+        reset.textContent = "Reset";
+
+        let remaining = 25 * 60;
+        let deadline = null;
+
+        function updateTimer() {
+          if (deadline !== null) {
+            remaining = Math.max(
+              0,
+              Math.ceil((deadline - Date.now()) / 1000)
+            );
+
+            if (remaining === 0) {
+              deadline = null;
+              toggle.textContent = "Start";
+              content.querySelector(".page-description").textContent =
+                "Session complete. Take a breather.";
+            }
+          }
+
+          const minutes = String(Math.floor(remaining / 60)).padStart(2, "0");
+          const seconds = String(remaining % 60).padStart(2, "0");
+          display.textContent = `${minutes}:${seconds}`;
+        }
+
+        toggle.addEventListener("click", () => {
+          updateTimer();
+
+          if (deadline !== null) {
+            deadline = null;
+            toggle.textContent = "Resume";
+          } else {
+            if (remaining === 0) remaining = 25 * 60;
+            deadline = Date.now() + remaining * 1000;
+            toggle.textContent = "Pause";
+          }
+
+          updateTimer();
+        });
+
+        reset.addEventListener("click", () => {
+          deadline = null;
+          remaining = 25 * 60;
+          toggle.textContent = "Start";
+          updateTimer();
+        });
+
+        const interval = setInterval(updateTimer, 250);
+        tab.cleanup = () => clearInterval(interval);
+
+        controls.append(toggle, reset);
+        content.append(display, controls);
+        tab.view.append(content);
+        updateTimer();
+        return;
+      }
+
+if (route === "gggs://music") {
+  const content = pageHeader(
+    "Music",
+    "Listen along.",
+    "Tracks with lyrics that guide you through the music."
+  );
+
+  const tracks = [
+    {
+      title: "Sad Tung Tung Tung Sahur",
+      source: "music/s-ttts.m4a",
+      image: "music/music-imgs/s-ttts.jpeg",
+      lyrics: [
+        {
+          start: 0,
+          end: 5,
+          text: "Tung, tung tung, tung tung sa-hur,"
+        },
+        {
+          start: 5,
+          end: 12,
+          text: "oh, tung tung tung tung tung sa-hur"
+        }
+      ]
+    },
+    {
+      title: "Heavenly Tung Tung Tung Sahur",
+      source: "music/h-ttts.m4a",
+      image: "music/music-imgs/h-ttts.png",
+      lyrics: [
+        {
+          start: 0,
+          end: 4,
+          text: "Tung, tung tung, tung tung sa-hur,"
+        },
+        {
+          start: 4,
+          end: 9,
+          text: "a, tung tung tung tung tung sa-hur"
+        }
+      ]
+    }
+  ];
+
+  const collection = document.createElement("div");
+  collection.className = "music-collection";
+
+  const players = [];
+
+  for (const track of tracks) {
+    const card = document.createElement("article");
+    card.className = "music-track";
+
+    const image = document.createElement("img");
+    image.className = "music-cover";
+    image.src = track.image;
+    image.alt = track.title;
+    image.loading = "lazy";
+
+    const details = document.createElement("div");
+    details.className = "music-details";
+
+    const heading = document.createElement("h2");
+    heading.className = "music-title";
+    heading.textContent = track.title;
+
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "metadata";
+    audio.src = track.source;
+    audio.setAttribute("aria-label", track.title);
+
+    const lyrics = document.createElement("div");
+    lyrics.className = "music-lyrics";
+    lyrics.setAttribute("aria-label", "Lyrics");
+
+    const lines = track.lyrics.map((cue) => {
+      const line = document.createElement("p");
+      line.className = "music-lyric";
+      line.textContent = cue.text;
+      lyrics.append(line);
+
+      return {
+        cue,
+        element: line
+      };
+    });
+
+    function updateLyrics() {
+      const time = audio.currentTime;
+
+      for (const line of lines) {
+        const active =
+          !audio.ended &&
+          time >= line.cue.start &&
+          time < line.cue.end;
+
+        line.element.classList.toggle("is-current", active);
+
+        if (active) {
+          line.element.setAttribute("aria-current", "true");
+        } else {
+          line.element.removeAttribute("aria-current");
+        }
+      }
+    }
+
+    audio.addEventListener("play", () => {
+      for (const other of players) {
+        if (other !== audio) {
+          other.pause();
+        }
+      }
+
+      updateLyrics();
+    });
+
+    audio.addEventListener("timeupdate", updateLyrics);
+    audio.addEventListener("seeking", updateLyrics);
+    audio.addEventListener("seeked", updateLyrics);
+    audio.addEventListener("ended", updateLyrics);
+
+    players.push(audio);
+
+    details.append(heading, audio, lyrics);
+    card.append(image, details);
+    collection.append(card);
+  }
+
+  content.append(collection);
+  tab.view.append(content);
+
+  tab.cleanup = () => {
+    for (const audio of players) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    }
+  };
+
+  return;
+}
+
+if (route === "gggs://landing") {
+        const content = pageHeader(
+          "Goo Goo Gaga Santa",
+          "V2 is here.",
+          ""
+        );
+
+        
+        const landingItems = [];
+
+        landingItems.push({
+          title: gamse,
+          description: "Explore your interactive collection.",
+          route: "gggs://" + gamse2,
+          artLabel: gamse
+        });
+
+        landingItems.push({
+          title: "Apps",
+          description: "Small tools for your next big idea.",
+          route: "gggs://apps",
+          artLabel: "Apps",
+          artClass: "focus-art"
+        });
+
+landingItems.push({
+  title: "Music",
+  description: "Listen and follow along with the lyrics.",
+  route: "gggs://music",
+  artLabel: "Music",
+  artClass: "focus-art"
+});
+
+        landingItems.push({
+          title: "Credits",
+          description: "The people behind GGGS.",
+          route: "gggs://credits",
+          artLabel: "Credits",
+          artClass: "focus-art"
+        });
+
+                landingItems.push({
+  title: "Account",
+  description: "Sign in or create an account.",
+  action: "open-account",
+  artLabel: "",
+  artClass: "account-art"
+});
+
+if (!landingItems.some(item => item.action === "open-account")) {
+  landingItems.push({
+    title: "Account",
+    description: "Your profile, rewards and badges.",
+    action: "open-account",
+    artLabel: "",
+    artClass: "account-art"
+  });
+}
+
+if (!landingItems.some(item => item.action === "open-profiles")) {
+  landingItems.push({
+    title: "Public Profiles",
+    description: "Explore profiles and earned badges.",
+    action: "open-profiles",
+    artLabel: "Profiles",
+    artClass: "profiles-art"
+  });
+}
+
+addGrid(content, landingItems);
+
+        const landingVideo = document.createElement("video");
+
+        landingVideo.src = "vids/gb.mp4";
+        landingVideo.controls = true;
+        landingVideo.playsInline = true;
+        landingVideo.preload = "metadata";
+        landingVideo.setAttribute("aria-label", "Landing page video");
+
+        landingVideo.style.display = "block";
+        landingVideo.style.width = "100%";
+        landingVideo.style.marginTop = "32px";
+        landingVideo.style.border = "1px solid var(--line)";
+        landingVideo.style.borderRadius = "18px";
+        landingVideo.style.backgroundColor = "#000";
+
+        content.append(landingVideo);
+
+        tab.cleanup = () => {
+          landingVideo.pause();
+        };
+
+        tab.view.append(content);
+        return;
+      }
+
+
+      if (route === `gggs://${gamse2}` || route === "gggs://apps") {
+  const gms = route === `gggs://${gamse2}`;
+        const content = pageHeader(
+          gms ? gamse : "Study Lab",
+          gms ? "Find your next favorite." : "Make room for ideas.",
+          gms
+            ? "Your game collection, all in one place."
+            : "Useful tools, without the clutter."
+        );
+
+        
+        const grid = addGrid(
+  content,
+  catalog.filter((item) => {
+    return item.category === (gms ? gamse2 : "apps");
+  })
+);
+
+        addSearch(content, grid);
+        tab.view.append(content);
+        return;
+      }
+
+      tab.view.append(
+        pageHeader(
+          "Unknown address",
+          "This page isn't here.",
+          "Try gggs://landing, gggs://gms, or gggs://apps."
+        )
+      );
+    }
+
+    document.querySelector("#new-tab").addEventListener("click", () => {
+      openTab("gggs://landing");
+    });
+
+    document.querySelector("#address-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      navigate(address.value.trim().toLowerCase());
+    });
+
+    backButton.addEventListener("click", () => {
+      const tab = currentTab();
+      if (tab.index === 0) return;
+      tab.index--;
+      renderPage(tab);
+      updateChrome();
+    });
+
+    forwardButton.addEventListener("click", () => {
+      const tab = currentTab();
+      if (tab.index >= tab.history.length - 1) return;
+      tab.index++;
+      renderPage(tab);
+      updateChrome();
+    });
+
+    document.querySelector("#nav-reload").addEventListener("click", () => {
+      renderPage(currentTab());
+    });
+
+    document.querySelectorAll("[data-navigate]").forEach((button) => {
+      button.addEventListener("click", () => {
+        navigate(button.dataset.navigate);
+      });
+    });
+
+    openTab("gggs://landing");
+openTab(`gggs://${gamse2}`, false);
+    openTab("gggs://apps", false);
+  }
+</script>
+
+<script>
+  if (isGGGSPlayer && window.self !== window.top) {
+      const loadingText = document.querySelector("#loading-text");
+      function showLoadError(message) {
+  loadingText.style.fontSize = "20px";
+  loadingText.style.whiteSpace = "pre-wrap";
+  loadingText.style.overflowWrap = "anywhere";
+  loadingText.textContent = "Loading failed:\n" + message;
+  console.error(message);
+}
+
+window.addEventListener("unhandledrejection", (event) => {
+  showLoadError(event.reason?.message || String(event.reason));
+});
+
+window.addEventListener("error", (event) => {
+  showLoadError(event.message || "An unexpected script error occurred.");
+});
+
+      let totalBytes = 315673804.8;
+      let loadedBytes = 0;
+
+      function formatSize(bytes) {
+        if (bytes > 1024 * 1024 * 1024) {
+          return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+        } else if (bytes > 1024 * 1024) {
+          return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+        } else if (bytes > 1024) {
+          return (bytes / 1024).toFixed(2) + " KB";
+        } else {
+          return bytes + " B";
+        }
+      }
+      async function fetchWithProgress(url) {
+        const resolvedUrl = new URL(url, document.baseURI).href;
+
+console.log("Requesting:", resolvedUrl);
+
+const response = await fetch(resolvedUrl);
+
+if (!response.ok) {
+  throw new Error(`HTTP ${response.status}: ${resolvedUrl}`);
+}
+
+const reader = response.body.getReader();
+        let chunks = [];
+        let received = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          received += value.length;
+          loadedBytes += value.length;
+          chunks.push(value);
+          const doneText = formatSize(loadedBytes);
+          const totalText = formatSize(totalBytes);
+          const percent =
+            totalBytes > 0
+              ? ((loadedBytes / totalBytes) * 100).toFixed(1)
+              : "?";
+          loadingText.textContent = `LOADING... ${doneText} / ${totalText} (${percent}%)`;
+        }
+        let fullBuffer = new Uint8Array(received);
+        let offset = 0;
+        for (let chunk of chunks) {
+          fullBuffer.set(chunk, offset);
+          offset += chunk.length;
+        }
+        return fullBuffer.buffer;
+      }
+      async function mergeFiles(parts) {
+        const buffers = await Promise.all(parts.map(fetchWithProgress));
+        return URL.createObjectURL(new Blob(buffers));
+      }
+
+      function getParts(file, count) {
+        let parts = [];
+        for (let i = 1; i <= count; i++) {
+          parts.push(file + ".part" + i);
+        }
+        return parts;
+      }
+      (async () => {
+        if (!isGGGSPlayer) return;
+
+        const dataParts = getParts(
+          "Gmas/Build/BaldiPlusNew.data",
+          5
+        );
+
+        const wasmParts = getParts(
+          "Gmas/Build/BaldiPlusNew.wasm",
+          2
+        );
+
+        const [dataUrl, wasmUrl] = await Promise.all([
+          mergeFiles(dataParts),
+          mergeFiles(wasmParts)
+        ]);
+        var container = document.querySelector("#unity-container");
+        var canvas = document.querySelector("#unity-canvas");
+        var loadingBar = document.querySelector("#unity-loading-bar");
+        var progressBarFull = document.querySelector(
+          "#unity-progress-bar-full"
+        );
+        var warningBanner = document.querySelector("#unity-warning");
+
+        // Shows a temporary message banner/ribbon for a few seconds, or
+        // a permanent error message on top of the canvas if type=='error'.
+        // If type=='warning', a yellow highlight color is used.
+        // Modify or remove this function to customize the visually presented
+        // way that non-critical warnings and error messages are presented to the
+        // user.
+        function unityShowBanner(msg, type) {}
+
+      var buildUrl = "Gmas/Build";
+var loaderUrl = buildUrl + "/BaldiPlusNew.loader.js";
+
+var config = {
+  dataUrl: dataUrl,
+  frameworkUrl: buildUrl + "/BaldiPlusNew.framework.js",
+  codeUrl: wasmUrl,
+  streamingAssetsUrl: "Gmas/StreamingAssets",
+  companyName: "Basically " + gamse,
+  productName: "Baldi's Basics Plus",
+  productVersion: "0.12.2a",
+  showBanner: unityShowBanner
+};
+        // By default Unity keeps WebGL canvas render target size matched with
+        // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+        // Set this to false if you want to decouple this synchronization from
+        // happening inside the engine, and you would instead like to size up
+        // the canvas DOM size and WebGL render target sizes yourself.
+        // config.matchWebGLToCanvasSize = false;
+
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+          // Mobile device style: fill the whole browser client area with the game canvas:
+          var meta = document.createElement("meta");
+          meta.name = "viewport";
+          meta.content =
+            "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes";
+          document.getElementsByTagName("head")[0].appendChild(meta);
+        }
+
+        loadingBar.style.display = "block";
+
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = () => {
+          loadingText.textContent = "Downloads complete. Starting Unity...";
+
+createUnityInstance(canvas, config, (progress) => {
+  const percent = Math.round(progress * 100);
+  progressBarFull.style.width = percent + "%";
+  loadingText.textContent = `Starting Unity... ${percent}%`;
+})
+
+            .then((unityInstance) => {
+              loadingText.remove();
+              loadingBar.style.display = "none";
+            })
+            .catch((message) => {
+              alert(message);
+            });
+        };
+        document.body.appendChild(script);
+      })();
+  }
+    </script>
+<script>
+(() => {
+  "use strict";
+
+  function startTextScramble() {
+    const originals = new Map();
+    const symbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*?";
+    let finished = false;
+
+    function scrambleTextNode(node) {
+      if (finished || originals.has(node)) {
+        return;
+      }
+
+      const parent = node.parentElement;
+
+      if (
+        !parent ||
+        parent.closest(
+  "script, style, noscript, template, textarea, title, " +
+  "[contenteditable], [data-no-scramble], #study-intro"
+) ||
+        !node.nodeValue.trim()
+      ) {
+        return;
+      }
+
+      const original = node.nodeValue;
+      originals.set(node, original);
+
+      node.nodeValue = Array.from(original, (character) => {
+        if (/\s/u.test(character)) {
+          return character;
+        }
+
+        return symbols[Math.floor(Math.random() * symbols.length)];
+      }).join("");
+    }
+
+    function scan(root) {
+      if (root.nodeType === Node.TEXT_NODE) {
+        scrambleTextNode(root);
+        return;
+      }
+
+      const walker = document.createTreeWalker(
+        root,
+        NodeFilter.SHOW_TEXT
+      );
+
+      while (walker.nextNode()) {
+        scrambleTextNode(walker.currentNode);
+      }
+    }
+
+    scan(document.body);
+
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          scan(node);
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+    window.setTimeout(() => {
+      finished = true;
+      observer.disconnect();
+
+      for (const [node, original] of originals) {
+        if (node.isConnected) {
+          node.nodeValue = original;
+        }
+      }
+
+      originals.clear();
+    }, 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      startTextScramble,
+      { once: true }
+    );
+  } else {
+    startTextScramble();
+  }
+})();
+</script>
+<style>
+  .tab-strip .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+@media (max-width: 650px) {
+  .tab-strip {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px 0;
+  }
+
+  .tab-strip .brand {
+    order: 0;
+    flex: 1 1 auto;
+    padding: 0;
+  }
+
+  #new-tab {
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  #browser-tabs {
+    order: 2;
+    display: flex;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: 4px;
+  }
+
+  #browser-tabs .browser-tab {
+    flex: 0 0 180px;
+    min-width: 180px;
+    max-width: 180px;
+  }
+
+  #browser-tabs .tab-select {
+    padding: 14px 12px;
+    font-size: 13px;
+  }
+
+  #browser-tabs .tab-close {
+    flex: 0 0 auto;
+    padding: 12px;
+  }
+}
+
+.gggs-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.gggs-brand-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.gggs-version {
+  color: var(--muted, #a1abc2);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+#gggs-fps,
+#gggs-online {
+    display: inline-block;
+    min-width: 7ch;
+    color: var(--muted, #a1abc2);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  @media (max-width: 650px) {
+    .tab-strip .brand {
+      display: inline-flex;
+      gap: 8px;
+      padding-right: 0;
+    }
+  }
+</style>
+
+<script>
+(() => {
+  "use strict";
+
+  function initializeFPSCounter() {
+    const counter = document.getElementById("gggs-fps");
+    const views = document.getElementById("browser-views");
+
+    if (
+      !counter ||
+      !views ||
+      document.documentElement.classList.contains("player-mode")
+    ) {
+      return;
+    }
+
+    let activeHook = null;
+let sampleStarted = performance.now();
+
+const onlineCounter = document.createElement("span");
+onlineCounter.id = "gggs-online";
+onlineCounter.setAttribute("data-no-scramble", "");
+onlineCounter.textContent = "Online: …";
+onlineCounter.title = "Checking online visitors";
+
+counter.insertAdjacentElement("afterend", onlineCounter);
+
+let onlineRequestPending = false;
+
+async function updateOnlineCounter() {
+  if (onlineRequestPending) {
+    return;
+  }
+
+  onlineRequestPending = true;
+
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => {
+    controller.abort();
+  }, 10000);
+
+  try {
+    const response = await fetch(window.GGGS_API + "/online", {
+      method: "POST",
+      body: JSON.stringify({ guest: (() => {
+        let id = localStorage.getItem("gggs-guest");
+        if (!id) {
+          id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+          localStorage.setItem("gggs-guest", id);
+        }
+        return id;
+      })() }),
+      cache: "no-store",
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      throw new Error(`Online request failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (
+      !Number.isInteger(data.count) ||
+      data.count < 0 ||
+      !Array.isArray(data.people)
+    ) {
+      throw new Error("Invalid online response");
+    }
+
+    onlineCounter.textContent = `Online: ${data.count}`;
+
+    const names = data.people
+      .filter((person) => typeof person.name === "string")
+      .map((person) => {
+        return person.name + (person.you ? " (you)" : "");
+      });
+
+    onlineCounter.title = [
+      "Browser sessions active within the last minute",
+      ...names
+    ].join("\n");
+} catch (error) {
+  const message =
+    error instanceof Error ? error.message : String(error);
+
+  onlineCounter.textContent = "Online: Error";
+  onlineCounter.title = message;
+
+  console.error("[GGGS Online]", message);
+} finally {
+    window.clearTimeout(timeout);
+    onlineRequestPending = false;
+  }
+}
+
+updateOnlineCounter();
+
+window.setInterval(updateOnlineCounter, 20000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    updateOnlineCounter();
+  }
+});
+
+    function removeHook() {
+      if (!activeHook) {
+        return;
+      }
+
+      const hook = activeHook;
+      hook.enabled = false;
+
+      try {
+        if (hook.target.requestAnimationFrame === hook.wrapper) {
+          hook.target.requestAnimationFrame = hook.original;
+        }
+      } catch {
+        // Navigation may have changed the iframe's origin.
+      }
+
+      activeHook = null;
+    }
+
+    function attachHook(target, frame) {
+      const original = target.requestAnimationFrame;
+
+      const hook = {
+        target,
+        frame,
+        original,
+        wrapper: null,
+        enabled: true,
+        frames: 0,
+        lastTimestamp: null
+      };
+
+      hook.wrapper = function requestAnimationFrame(callback) {
+        if (typeof callback !== "function") {
+          return original.call(target, callback);
+        }
+
+        return original.call(target, function interceptedFrame(timestamp) {
+          if (
+            hook.enabled &&
+            activeHook === hook &&
+            !document.hidden &&
+            timestamp !== hook.lastTimestamp
+          ) {
+            hook.lastTimestamp = timestamp;
+            hook.frames += 1;
+          }
+
+          return callback.call(this, timestamp);
+        });
+      };
+
+      target.requestAnimationFrame = hook.wrapper;
+      activeHook = hook;
+      sampleStarted = performance.now();
+      counter.textContent = "-- FPS";
+    }
+
+    function syncTarget() {
+      const frame = views.querySelector(
+        ".browser-view:not([hidden]) iframe.game-frame"
+      );
+
+      // Measure the hub when no iframe is active.
+      if (!frame) {
+        if (activeHook && activeHook.target === window) {
+          return;
+        }
+
+        removeHook();
+        attachHook(window, null);
+        counter.title = "Hub animation-loop FPS";
+        return;
+      }
+
+      try {
+        const target = frame.contentWindow;
+
+        if (!target || !target.document) {
+          removeHook();
+          counter.textContent = "-- FPS";
+          return;
+        }
+
+        if (
+          activeHook &&
+          activeHook.frame === frame &&
+          activeHook.target === target &&
+          target.requestAnimationFrame === activeHook.wrapper
+        ) {
+          return;
+        }
+
+        removeHook();
+        attachHook(target, frame);
+        counter.title = "Active iframe animation-loop FPS";
+      } catch {
+        removeHook();
+        counter.textContent = "N/A FPS";
+        counter.title = "Cannot inspect a cross-origin iframe";
+      }
+    }
+
+    function hubHeartbeat() {
+      window.requestAnimationFrame(hubHeartbeat);
+    }
+
+    function updateCounter() {
+      if (document.hidden) {
+        return;
+      }
+
+      syncTarget();
+
+      if (!activeHook) {
+        return;
+      }
+
+      const now = performance.now();
+      const elapsed = now - sampleStarted;
+
+      if (elapsed < 1000) {
+        return;
+      }
+
+      const fps = Math.round(activeHook.frames * 1000 / elapsed);
+
+      counter.textContent = `${fps} FPS`;
+      activeHook.frames = 0;
+      sampleStarted = now;
+    }
+
+    const observer = new MutationObserver(syncTarget);
+
+    observer.observe(views, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["hidden"]
+    });
+
+    views.addEventListener("load", syncTarget, true);
+
+    document.addEventListener("visibilitychange", () => {
+      sampleStarted = performance.now();
+
+      if (activeHook) {
+        activeHook.frames = 0;
+        activeHook.lastTimestamp = null;
+      }
+
+      counter.textContent = "-- FPS";
+
+      if (!document.hidden) {
+        syncTarget();
+      }
+    });
+
+    syncTarget();
+    hubHeartbeat();
+    window.setInterval(updateCounter, 250);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeFPSCounter,
+      { once: true }
+    );
+  } else {
+    initializeFPSCounter();
+  }
+})();
+</script>
+<dialog
+  id="gggs-account-dialog"
+  aria-labelledby="gggs-account-heading"
+  data-no-scramble
+>
+  <h2 id="gggs-account-heading">Account</h2>
+
+  <form id="gggs-account-form">
+    <label for="gggs-account-username">Username:</label>
+    <input
+      id="gggs-account-username"
+      name="username"
+      autocomplete="username"
+      autocapitalize="none"
+      spellcheck="false"
+      pattern="[A-Za-z0-9_]{3,24}"
+      minlength="3"
+      maxlength="24"
+      required
+    >
+
+    <label for="gggs-account-password">Password:</label>
+    <input
+      id="gggs-account-password"
+      name="password"
+      type="password"
+      autocomplete="current-password"
+      minlength="12"
+      required
+    >
+
+    <div class="gggs-account-actions">
+      <button
+        class="quiet-button account-primary"
+        type="submit"
+      >Log in</button>
+
+      <button
+        id="gggs-account-register"
+        class="quiet-button"
+        type="button"
+      >Create account</button>
+    </div>
+  </form>
+
+  <div id="gggs-account-signed-in" hidden>
+    <p id="gggs-account-name"></p>
+
+    <button
+      id="gggs-account-logout"
+      class="quiet-button"
+      type="button"
+    >Log out</button>
+  </div>
+
+  <p id="gggs-account-status" role="status" aria-live="polite"></p>
+
+  <div class="gggs-account-actions">
+    <button
+      id="gggs-account-close"
+      class="quiet-button"
+      type="button"
+    >Close</button>
+  </div>
+</dialog>
+
+<script src="backend/accounts-client.js"></script>
+
+<script>
+(() => {
+  const dialog = document.getElementById("gggs-account-dialog");
+  const form = document.getElementById("gggs-account-form");
+  const username = document.getElementById("gggs-account-username");
+  const password = document.getElementById("gggs-account-password");
+  const signedIn = document.getElementById("gggs-account-signed-in");
+  const accountName = document.getElementById("gggs-account-name");
+  const status = document.getElementById("gggs-account-status");
+  const register = document.getElementById("gggs-account-register");
+  const logout = document.getElementById("gggs-account-logout");
+
+  let busy = false;
+
+  function showAccount(account) {
+    const loggedIn = typeof account.username === "string";
+    form.hidden = loggedIn;
+    signedIn.hidden = !loggedIn;
+    accountName.textContent = loggedIn
+      ? `Signed in as ${account.username}`
+      : "";
+  }
+
+  function setBusy(value) {
+    busy = value;
+
+    for (const control of form.querySelectorAll("input, button")) {
+      control.disabled = value;
+    }
+
+    logout.disabled = value;
+  }
+
+  async function perform(action) {
+    if (busy) return;
+
+    if (
+      (action === "login" || action === "register") &&
+      !form.reportValidity()
+    ) {
+      return;
+    }
+
+    const fields = action === "login" || action === "register"
+      ? {
+          username: username.value.trim(),
+          password: password.value
+        }
+      : {};
+
+    setBusy(true);
+    status.textContent = "Please wait...";
+
+    try {
+      const account = await accountRequest(action, fields);
+      showAccount(account);
+      password.value = "";
+
+      if (action === "register") {
+        status.textContent = "Account created. You are signed in.";
+      } else if (action === "login") {
+        status.textContent = "You are signed in.";
+      } else if (action === "logout") {
+        status.textContent = "You are signed out.";
+      } else {
+        status.textContent = "";
+      }
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  window.openGGGSAccount = function () {
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    perform("session");
+  };
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    perform("login");
+  });
+
+  register.addEventListener("click", () => {
+    perform("register");
+  });
+
+  logout.addEventListener("click", () => {
+    perform("logout");
+  });
+
+  document.getElementById("gggs-account-close")
+    .addEventListener("click", () => {
+      password.value = "";
+      dialog.close();
+    });
+
+  dialog.addEventListener("close", () => {
+    password.value = "";
+  });
+})();
+</script>
+<script src="backend/community-ui.js"></script>
+</body>
+
+  <style id="study-intro-styles">
+    body > :not(#study-intro) {
+      visibility: hidden !important;
+    }
+
+    #study-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      box-sizing: border-box;
+      overflow-y: auto;
+      background: #f3f5f9;
+      color: #17243a;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    #study-intro * {
+      box-sizing: border-box;
+    }
+
+    #study-intro .study-header {
+      background: #ffffff;
+      border-bottom: 1px solid #dfe5ee;
+      padding: 24px max(24px, calc((100vw - 1040px) / 2));
+    }
+
+    #study-intro .study-brand {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    #study-intro .study-subtitle {
+      margin: 7px 0 0;
+      color: #65738a;
+      font-size: 14px;
+    }
+
+    #study-intro .study-content {
+      max-width: 1088px;
+      margin: 0 auto;
+      padding: 44px 24px;
+    }
+
+    #study-intro .study-eyebrow {
+      margin: 0 0 10px;
+      color: #4966a0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    #study-intro h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 40px);
+      letter-spacing: -1px;
+    }
+
+    #study-intro .study-description {
+      max-width: 620px;
+      margin: 14px 0 30px;
+      color: #65738a;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    #study-intro .study-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    #study-intro .study-card {
+      padding: 25px;
+      background: #ffffff;
+      border: 1px solid #dfe5ee;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(23, 36, 58, 0.04);
+    }
+
+    #study-intro .study-subject {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: #edf2ff;
+      color: #365a9e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #study-intro h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      line-height: 1.35;
+    }
+
+    #study-intro .study-card p {
+      margin: 0;
+      color: #65738a;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    #study-intro .study-note {
+      margin-top: 24px;
+      padding: 20px 24px;
+      background: #e8eef9;
+      border-radius: 12px;
+      color: #354968;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    #study-intro .study-status {
+      margin: 24px 0 0;
+      color: #65738a;
+      font-size: 13px;
+    }
+
+    @media (max-width: 720px) {
+      #study-intro .study-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #study-intro .study-content {
+        padding-top: 28px;
+      }
+    }
+  </style>
+
+  <section id="study-intro" aria-label="Study portal introduction">
+    <header class="study-header">
+      <p class="study-brand">Student Learning Portal</p>
+      <p class="study-subtitle">Review notes · Practice skills · Explore topics</p>
+    </header>
+
+    <main class="study-content">
+      <p class="study-eyebrow">Independent learning</p>
+      <h1>Your daily study overview</h1>
+
+      <p class="study-description">
+        Start with a short review, choose a practice task, and write
+        down one question to explore.
+      </p>
+
+      <div class="study-grid">
+        <article class="study-card">
+          <span class="study-subject">Mathematics</span>
+          <h2>Practice and explain</h2>
+          <p>
+            Choose a problem from your class notes. Show each step,
+            check your answer, and explain your method in a sentence.
+          </p>
+        </article>
+
+        <article class="study-card">
+          <span class="study-subject">Language Arts</span>
+          <h2>Read with a purpose</h2>
+          <p>
+            Select a paragraph. Summarize its main idea, choose a
+            supporting detail, and note a question about the text.
+          </p>
+        </article>
+
+        <article class="study-card">
+          <span class="study-subject">Science</span>
+          <h2>Build an investigation</h2>
+          <p>
+            Write a question to investigate. Describe what you would
+            change, what you would measure, and what you would keep
+            the same.
+          </p>
+        </article>
+      </div>
+
+      <aside class="study-note">
+        Reflection prompt: What did you work on today, which part
+        needs another attempt, and what will you try next?
+      </aside>
+
+      <p class="study-status" role="status">
+        Opening Shortly...
+      </p>
+    </main>
+  </section>
+
+  <script>
+    (function () {
+      function beginStudyIntro() {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            window.setTimeout(function () {
+              const intro = document.getElementById("study-intro");
+              const styles = document.getElementById("study-intro-styles");
+
+              if (intro) {
+                intro.remove();
+              }
+
+              if (styles) {
+                styles.remove();
+              }
+            }, 1000);
+          });
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener(
+          "DOMContentLoaded",
+          beginStudyIntro,
+          { once: true }
+        );
+      } else {
+        beginStudyIntro();
+      }
+    })();
+  </script>
+
+</html>

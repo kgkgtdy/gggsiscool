@@ -24323,7 +24323,7 @@
     }, , function(t, e, r) {
         "use strict";
         (function(t) {
-            if (r(201), r(397), r(398), t._babelPolyfill) throw new Error("only one instance of babel-polyfill is allowed");
+            if (r(201), r(397), r(398), t._babelPolyfill) return;
             t._babelPolyfill = !0;
 
             function define(t, e, r) {

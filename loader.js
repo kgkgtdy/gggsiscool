@@ -1,7 +1,9 @@
 // Loads the whole site (index.html) from GitHub into the current page.
 (async () => {
   const REPO = "kgkgtdy/gggsiscool";
-  const BASE = window.GGGS_BASE || "https://cdn.jsdelivr.net/gh/" + REPO + "@main/";
+  // Use the same version (branch or commit) that this loader was opened from.
+  const own = document.currentScript && document.currentScript.src;
+  const BASE = window.GGGS_BASE || (own ? new URL("./", own).href : "https://cdn.jsdelivr.net/gh/" + REPO + "@main/");
 
   // Fetch an HTML file and point its relative links at the folder it came from.
   async function getPage(url) {

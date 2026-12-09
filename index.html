@@ -838,6 +838,7 @@ const gamse2 = "g" + "a" + "m" + "e" + "s";
 
 const titles = {
   [`gggs://${gamse2}/2048`]: "2048",
+  [`gggs://${gamse2}/popcat-classic`]: "Popcat Classic",
   [`gggs://${gamse2}/infinite-craft`]: "Infinite Craft",
   [`gggs://${gamse2}/boxes-and-mechanisms`]: "Boxes and Mechanisms",
   [`gggs://${gamse2}/bloxorz`]: "Bloxorz",
@@ -983,6 +984,14 @@ const catalog = [
     route: `gggs://${gamse2}/2048`,
     category: gamse2,
     image: "imgs/2048.png"
+  },
+
+    {
+    title: "Popcat Classic",
+    description: "Pop as fast as you can.",
+    route: `gggs://${gamse2}/popcat-classic`,
+    category: gamse2,
+    image: "Gmas/PopcatClassic/imgs/og-card.jpg"
   },
   
 
@@ -1331,6 +1340,45 @@ if (route === `gggs://${gamse2}/2048`) {
   }, { once: true });
 
   frame.src = "Gmas/2048/2048-master/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/popcat-classic`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Popcat Classic";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "Gmas/PopcatClassic/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

@@ -2534,15 +2534,19 @@ const reader = response.body.getReader();
       (async () => {
         if (!isGGGSPlayer) return;
 
-        const dataParts = getParts(
-          "Gmas/Build/BaldiPlusNew.data",
-          5
-        );
+        // Build parts are hosted on Catbox (in order).
+        const dataParts = [
+          "https://files.catbox.moe/wjupsq.part1",
+          "https://files.catbox.moe/2njz9h.part2",
+          "https://files.catbox.moe/3tk3bm.part3",
+          "https://files.catbox.moe/v3tia6.part4",
+          "https://files.catbox.moe/9ocfum.part5"
+        ];
 
-        const wasmParts = getParts(
-          "Gmas/Build/BaldiPlusNew.wasm",
-          2
-        );
+        const wasmParts = [
+          "https://files.catbox.moe/uj0dj6.part1",
+          "https://files.catbox.moe/yplh5v.part2"
+        ];
 
         const [dataUrl, wasmUrl] = await Promise.all([
           mergeFiles(dataParts),

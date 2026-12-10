@@ -2568,14 +2568,14 @@ const reader = response.body.getReader();
         // user.
         function unityShowBanner(msg, type) {}
 
-      var buildUrl = "Gmas/Build";
+      var buildUrl = new URL("Gmas/Build", document.baseURI).href;
 var loaderUrl = buildUrl + "/BaldiPlusNew.loader.js";
 
 var config = {
   dataUrl: dataUrl,
   frameworkUrl: buildUrl + "/BaldiPlusNew.framework.js",
   codeUrl: wasmUrl,
-  streamingAssetsUrl: "Gmas/StreamingAssets",
+  streamingAssetsUrl: new URL("Gmas/StreamingAssets", document.baseURI).href,
   companyName: "Basically " + gamse,
   productName: "Baldi's Basics Plus",
   productVersion: "0.12.2a",

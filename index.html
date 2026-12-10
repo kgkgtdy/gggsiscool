@@ -839,6 +839,7 @@ const titles = {
   [`gggs://${gamse2}/2048`]: "2048",
   [`gggs://${gamse2}/popcat-classic`]: "Popcat Classic",
   [`gggs://${gamse2}/subway-surfers-ny`]: "Subway Surfers New York",
+  [`gggs://${gamse2}/duck-life-4`]: "Duck Life 4",
   [`gggs://${gamse2}/infinite-craft`]: "Infinite Craft",
   [`gggs://${gamse2}/boxes-and-mechanisms`]: "Boxes and Mechanisms",
   [`gggs://${gamse2}/bloxorz`]: "Bloxorz",
@@ -1000,6 +1001,14 @@ const catalog = [
     route: `gggs://${gamse2}/subway-surfers-ny`,
     category: gamse2,
     image: "Gmas/SubwaySurfersNY/NewYorkIcon.png"
+  },
+
+    {
+    title: "Duck Life 4",
+    description: "Race ducks and train them to win.",
+    route: `gggs://${gamse2}/duck-life-4`,
+    category: gamse2,
+    image: "Gmas/DuckLife4/img/header.png"
   },
   
 
@@ -1426,6 +1435,45 @@ if (route === `gggs://${gamse2}/subway-surfers-ny`) {
   }, { once: true });
 
   frame.src = "Gmas/SubwaySurfersNY/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/duck-life-4`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Duck Life 4";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "Gmas/DuckLife4/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

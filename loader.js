@@ -145,7 +145,7 @@
   // Every game runs in a sandboxed frame. It can still run scripts, save its progress,
   // go fullscreen and lock the pointer, but it cannot navigate the site away
   // (no top-level redirects) or open popups, and the guard in shim() blocks links to other sites.
-  const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads allow-orientation-lock";
+  const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads";
   const lock = (frame) => { try { frame.setAttribute("sandbox", SANDBOX); } catch (e) {} };
 
   // CDNs send .html as plain text, so game frames get their HTML through srcdoc.

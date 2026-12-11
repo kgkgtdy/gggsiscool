@@ -152,7 +152,9 @@
     const OV_SEARCH = "?skip=1&hide=1&npc=0&v=147&bot=1&gamemode=1";
     if (isOV) html = html.split("location.search").join("window.__OV_SEARCH");
     const trusted = isOV ? "<script>window.GGGS_TRUSTED=1;window.__OV_SEARCH=" + JSON.stringify(OV_SEARCH) + "<\/script>" : "";
-    const tag = '<base href="' + new URL("./", url).href + '">' + trusted + '<script>(' + shim.toString() + ')()<\/script>';
+    // Geometry Dash sets its own <base> (its asset CDN) and needs it kept; every other page gets a base at its own folder.
+    const ownBase = /\/Gmas\/GD\//.test(url);
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

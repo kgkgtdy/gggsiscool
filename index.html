@@ -841,6 +841,7 @@ const titles = {
   [`gggs://${gamse2}/popcat-classic`]: "Popcat Classic",
   [`gggs://${gamse2}/subway-surfers-ny`]: "Subway Surfers New York",
   [`gggs://${gamse2}/tomb-of-the-mask`]: "Tomb of the Mask",
+  [`gggs://${gamse2}/drift-hunters`]: "Drift Hunters",
   [`gggs://${gamse2}/duck-life-4`]: "Duck Life 4",
   [`gggs://${gamse2}/infinite-craft`]: "Infinite Craft",
   [`gggs://${gamse2}/boxes-and-mechanisms`]: "Boxes and Mechanisms",
@@ -1003,6 +1004,14 @@ const catalog = [
     route: `gggs://${gamse2}/tomb-of-the-mask`,
     category: gamse2,
     image: GMAS_BASE + "Gmas/TombOfTheMask/card.png"
+  },
+
+    {
+    title: "Drift Hunters",
+    description: "Drift, upgrade your car, and chase high scores.",
+    route: `gggs://${gamse2}/drift-hunters`,
+    category: gamse2,
+    image: GMAS_BASE + "Gmas/DriftHunters/card.png"
   },
   
 
@@ -1468,6 +1477,45 @@ if (route === `gggs://${gamse2}/tomb-of-the-mask`) {
   }, { once: true });
 
   frame.src = GMAS_BASE + "Gmas/TombOfTheMask/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/drift-hunters`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Drift Hunters";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = GMAS_BASE + "Gmas/DriftHunters/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

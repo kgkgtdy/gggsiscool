@@ -146,7 +146,12 @@
   async function getPage(url) {
     let html = await getText(url);
     html = await fixStatic(html, url);
-    const trusted = /\/Gmas\/OldestView\//.test(url) ? "<script>window.GGGS_TRUSTED=1<\/script>" : "";
+    const isOV = /\/Gmas\/OldestView\//.test(url);
+    // Ultra Rewrite X reads its options from the page address (?skip=1&hide=1...). A game frame has no
+    // address of its own, so hand it that same text instead, in memory only (the files stay unchanged).
+    const OV_SEARCH = "?skip=1&hide=1&npc=0&v=147&bot=1&gamemode=1";
+    if (isOV) html = html.split("location.search").join("window.__OV_SEARCH");
+    const trusted = isOV ? "<script>window.GGGS_TRUSTED=1;window.__OV_SEARCH=" + JSON.stringify(OV_SEARCH) + "<\/script>" : "";
     const tag = '<base href="' + new URL("./", url).href + '">' + trusted + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)

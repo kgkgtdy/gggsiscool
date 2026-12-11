@@ -31,7 +31,15 @@
       if (u.indexOf(RAW) !== 0 || !TYPES[ext(u)]) return null;
       return (cache[u] = cache[u] || fetch(u)
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
-        .then(function (b) { return URL.createObjectURL(new Blob([b], { type: TYPES[ext(u)] })); }));
+        .then(function (b) {
+          // Unity's loader resolves StreamingAssets against document.URL, which is "about:srcdoc"
+          // inside a game frame and cannot be a base. Use the page's real base for that one call.
+          if (/\.loader\.js($|[?#])/i.test(u)) {
+            var t = new TextDecoder().decode(b), t2 = t.split("new URL(c.streamingAssetsUrl,document.URL)").join("new URL(c.streamingAssetsUrl,document.baseURI)");
+            if (t2 !== t) b = new TextEncoder().encode(t2);
+          }
+          return URL.createObjectURL(new Blob([b], { type: TYPES[ext(u)] }));
+        }));
     }
     function patch(Ctor, prop) {
       var d = Object.getOwnPropertyDescriptor(Ctor.prototype, prop);

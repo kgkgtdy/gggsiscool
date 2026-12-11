@@ -55,6 +55,17 @@
     patch(HTMLScriptElement, "src");
     patch(HTMLLinkElement, "href");
 
+    // Games run in an about:srcdoc frame; "new URL('relative', document.URL)" would throw there.
+    // Resolve against the page's real base address instead (Unity's StreamingAssets does this).
+    try {
+      window.URL = new Proxy(window.URL, {
+        construct: function (T, args) {
+          if (args.length > 1 && /^about:/i.test(String(args[1]))) args[1] = document.baseURI;
+          return new T(args[0], args[1]);
+        }
+      });
+    } catch (e) {}
+
     // Link guard: a game may not send the visitor anywhere else.
     // (The About:blank launcher buttons live in the site itself, not in a game, so they still work.)
     function external(h) {

@@ -54,6 +54,38 @@
     }
     patch(HTMLScriptElement, "src");
     patch(HTMLLinkElement, "href");
+
+    // Link guard: a game may not send the visitor anywhere else.
+    // (The About:blank launcher buttons live in the site itself, not in a game, so they still work.)
+    function external(h) {
+      if (!h) return false;
+      h = String(h).trim();
+      if (h.charAt(0) === "#" || /^(javascript|blob|data|about):/i.test(h)) return false;
+      try { var u = new URL(h, document.baseURI); return u.protocol === "http:" || u.protocol === "https:" || u.protocol === "mailto:" || u.protocol === "tel:"; } catch (e) { return false; }
+    }
+    window.open = function () { return null; };
+    try {
+      var ac = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { if (external(this.getAttribute("href"))) return; return ac.apply(this, arguments); };
+      var fs = HTMLFormElement.prototype.submit;
+      HTMLFormElement.prototype.submit = function () { if (external(this.getAttribute("action"))) return; return fs.apply(this, arguments); };
+      HTMLFormElement.prototype.requestSubmit = function () {};
+    } catch (e) {}
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest && e.target.closest("a[href], area[href]");
+      if (a && external(a.getAttribute("href"))) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    document.addEventListener("submit", function (e) {
+      var f = e.target;
+      if (f && external(f.getAttribute("action"))) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    try {
+      if (window.navigation && window.navigation.addEventListener) {
+        window.navigation.addEventListener("navigate", function (e) {
+          if (e.cancelable && !e.destination.sameDocument && external(e.destination.url)) e.preventDefault();
+        });
+      }
+    } catch (e) {}
   }
 
   // Swap script/stylesheet URLs written in the page for correctly typed copies.
@@ -112,8 +144,8 @@
 
   // Every game runs in a sandboxed frame. It can still run scripts, save its progress,
   // go fullscreen and lock the pointer, but it cannot navigate the site away
-  // (no top-level redirects) or open the page's own popups/forms outside the sandbox rules.
-  const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock";
+  // (no top-level redirects) or open popups, and the guard in shim() blocks links to other sites.
+  const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads allow-orientation-lock";
   const lock = (frame) => { try { frame.setAttribute("sandbox", SANDBOX); } catch (e) {} };
 
   // CDNs send .html as plain text, so game frames get their HTML through srcdoc.

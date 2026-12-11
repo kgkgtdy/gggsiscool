@@ -1,6 +1,7 @@
 // Loads the whole site (index.html) from GitHub into the current page.
 (async () => {
   const REPO = "kgkgtdy/gggsiscool";
+  const GMAS = "https://cdn.jsdelivr.net/gh/kgkgtdy/GmasGggs@main/";
   // Use the same version (branch or commit) that this loader was opened from.
   const own = document.currentScript && document.currentScript.src;
   const BASE = window.GGGS_BASE || (own ? new URL("./", own).href : "https://cdn.jsdelivr.net/gh/" + REPO + "@main/");
@@ -28,7 +29,7 @@
         getPage(BASE + "index.html")
           .then((html) => { this.srcdoc = "<script>window.GGGS_PLAYER=true<\/script>" + html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
-      } else if (url.startsWith(BASE) && /\.html($|[?#])/i.test(url)) {
+      } else if ((url.startsWith(BASE) || url.startsWith(GMAS)) && /\.html($|[?#])/i.test(url)) {
         getPage(url)
           .then((html) => { this.srcdoc = html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });

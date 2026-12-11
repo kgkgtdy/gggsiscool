@@ -110,6 +110,12 @@
       : tag + html;
   }
 
+  // Every game runs in a sandboxed frame. It can still run scripts, save its progress,
+  // go fullscreen and lock the pointer, but it cannot navigate the site away
+  // (no top-level redirects) or open the page's own popups/forms outside the sandbox rules.
+  const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads allow-orientation-lock";
+  const lock = (frame) => { try { frame.setAttribute("sandbox", SANDBOX); } catch (e) {} };
+
   // CDNs send .html as plain text, so game frames get their HTML through srcdoc.
   const src = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "src");
   Object.defineProperty(HTMLIFrameElement.prototype, "src", {
@@ -118,11 +124,13 @@
     set(value) {
       const url = new URL(value, document.baseURI).href;
       if (/[?&]gggsPlayer=1/.test(url)) {
+        lock(this);
         // The Baldi player is index.html again, with a flag instead of a ?query.
         getPage(BASE + "index.html")
           .then((html) => { this.srcdoc = "<script>window.GGGS_PLAYER=true<\/script>" + html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
       } else if ((url.startsWith(BASE) || url.startsWith(GMAS)) && /\.html($|[?#])/i.test(url)) {
+        lock(this);
         getPage(url)
           .then((html) => { this.srcdoc = html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });

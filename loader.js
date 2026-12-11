@@ -6,12 +6,82 @@
   const own = document.currentScript && document.currentScript.src;
   const BASE = window.GGGS_BASE || (own ? new URL("./", own).href : "https://cdn.jsdelivr.net/gh/" + REPO + "@main/");
 
+  // raw.githubusercontent.com serves every file as text/plain with nosniff, so the
+  // browser refuses to run its scripts or apply its stylesheets. We fetch those
+  // files ourselves and hand the browser a copy with the right type for the extension.
+  const RAW = "https://raw.githubusercontent.com/";
+  const TYPES = { js: "text/javascript", mjs: "text/javascript", css: "text/css", json: "application/json", wasm: "application/wasm" };
+  const extOf = (u) => (u.split(/[?#]/)[0].split(".").pop() || "").toLowerCase();
+  const typed = (u) => u.startsWith(RAW) && TYPES[extOf(u)];
+  const blobCache = {};
+  function blobUrl(u) {
+    return (blobCache[u] = blobCache[u] || fetch(u)
+      .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status + " for " + u); return r.arrayBuffer(); })
+      .then((b) => URL.createObjectURL(new Blob([b], { type: TYPES[extOf(u)] }))));
+  }
+
+  // Runs inside every page we build: fixes scripts and stylesheets added while the page runs.
+  function shim() {
+    var RAW = "https://raw.githubusercontent.com/";
+    var TYPES = { js: "text/javascript", mjs: "text/javascript", css: "text/css" };
+    var cache = {};
+    function ext(u) { return (u.split(/[?#]/)[0].split(".").pop() || "").toLowerCase(); }
+    function fix(u) {
+      u = new URL(u, document.baseURI).href;
+      if (u.indexOf(RAW) !== 0 || !TYPES[ext(u)]) return null;
+      return (cache[u] = cache[u] || fetch(u)
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+        .then(function (b) { return URL.createObjectURL(new Blob([b], { type: TYPES[ext(u)] })); }));
+    }
+    function patch(Ctor, prop) {
+      var d = Object.getOwnPropertyDescriptor(Ctor.prototype, prop);
+      function set(el, v, orig) {
+        var p = fix(v);
+        if (!p) return orig(v);
+        p.then(function (b) { orig(b); }, function () { orig(v); });
+      }
+      Object.defineProperty(Ctor.prototype, prop, {
+        configurable: true,
+        get: d.get,
+        set: function (v) { var el = this; set(el, v, function (x) { d.set.call(el, x); }); }
+      });
+      var sa = Ctor.prototype.setAttribute;
+      Ctor.prototype.setAttribute = function (n, v) {
+        var el = this;
+        if (String(n).toLowerCase() === prop) return set(el, v, function (x) { sa.call(el, n, x); });
+        return sa.call(el, n, v);
+      };
+    }
+    patch(HTMLScriptElement, "src");
+    patch(HTMLLinkElement, "href");
+  }
+
+  // Swap script/stylesheet URLs written in the page for correctly typed copies.
+  async function fixStatic(html, pageUrl) {
+    const urls = new Set();
+    const abs = (u) => new URL(u, pageUrl).href;
+    const scan = (re, test) => html.replace(re, (m, a, q, u) => {
+      if (test(m) && typed(abs(u))) urls.add(abs(u));
+      return m;
+    });
+    const scriptRe = /(<script\b[^>]*?\bsrc\s*=\s*)(["'])(.*?)\2/gi;
+    const linkRe = /(<link\b[^>]*?\bhref\s*=\s*)(["'])(.*?)\2/gi;
+    const isCss = (m) => /rel\s*=\s*["']?stylesheet/i.test(m);
+    scan(scriptRe, () => true);
+    scan(linkRe, isCss);
+    const map = {};
+    await Promise.all([...urls].map(async (u) => { try { map[u] = await blobUrl(u); } catch (e) {} }));
+    const swap = (test) => (m, a, q, u) => (test(m) && map[abs(u)] ? a + q + map[abs(u)] + q : m);
+    return html.replace(scriptRe, swap(() => true)).replace(linkRe, swap(isCss));
+  }
+
   // Fetch an HTML file and point its relative links at the folder it came from.
   async function getPage(url) {
     const res = await fetch(url);
     if (!res.ok) throw new Error("HTTP " + res.status + " for " + url);
-    const html = await res.text();
-    const tag = '<base href="' + new URL("./", url).href + '">';
+    let html = await res.text();
+    html = await fixStatic(html, url);
+    const tag = '<base href="' + new URL("./", url).href + '"><script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

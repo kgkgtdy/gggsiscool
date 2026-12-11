@@ -75,11 +75,34 @@
     return html.replace(scriptRe, swap(() => true)).replace(linkRe, swap(isCss));
   }
 
+  // Download a text file. Some school extensions block fetch() but not XMLHttpRequest,
+  // so try both, and say exactly what failed.
+  async function getText(url) {
+    let first;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status + " for " + url);
+      return await res.text();
+    } catch (e) {
+      first = e;
+      if (/^HTTP \d+/.test(e.message)) throw e;
+    }
+    try {
+      return await new Promise((resolve, reject) => {
+        const x = new XMLHttpRequest();
+        x.open("GET", url);
+        x.onload = () => (x.status >= 200 && x.status < 300 ? resolve(x.responseText) : reject(new Error("HTTP " + x.status + " for " + url)));
+        x.onerror = () => reject(new Error("request blocked"));
+        x.send();
+      });
+    } catch (e) {
+      throw new Error("Could not load " + url + " (fetch: " + first.message + "; xhr: " + e.message + ")");
+    }
+  }
+
   // Fetch an HTML file and point its relative links at the folder it came from.
   async function getPage(url) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("HTTP " + res.status + " for " + url);
-    let html = await res.text();
+    let html = await getText(url);
     html = await fixStatic(html, url);
     const tag = '<base href="' + new URL("./", url).href + '"><script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)

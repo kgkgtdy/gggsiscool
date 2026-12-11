@@ -844,6 +844,7 @@ const titles = {
   [`gggs://${gamse2}/drift-hunters`]: "Drift Hunters",
   [`gggs://${gamse2}/jelly-truck`]: "Jelly Truck",
   [`gggs://${gamse2}/ultra-rewrite-x`]: "Baldi's Basics Plus | Ultra Rewrite X",
+  [`gggs://${gamse2}/minus-b`]: "-b",
   [`gggs://${gamse2}/duck-life-4`]: "Duck Life 4",
   [`gggs://${gamse2}/infinite-craft`]: "Infinite Craft",
   [`gggs://${gamse2}/boxes-and-mechanisms`]: "Boxes and Mechanisms",
@@ -1030,6 +1031,14 @@ const catalog = [
     route: `gggs://${gamse2}/ultra-rewrite-x`,
     category: gamse2,
     image: GMAS_BASE + "Gmas/OldestView/card.png"
+  },
+
+    {
+    title: "-b",
+    description: "A Baldi's Basics mod: Baldi teaches the letter -b.",
+    route: `gggs://${gamse2}/minus-b`,
+    category: gamse2,
+    image: GMAS_BASE + "Gmas/MinusB/card.png"
   },
   
 
@@ -1612,6 +1621,45 @@ if (route === `gggs://${gamse2}/ultra-rewrite-x`) {
   }, { once: true });
 
   frame.src = GMAS_BASE + "Gmas/OldestView/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/minus-b`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "-b";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = GMAS_BASE + "Gmas/MinusB/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

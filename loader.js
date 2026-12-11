@@ -63,6 +63,8 @@
     patch(HTMLScriptElement, "src");
     patch(HTMLLinkElement, "href");
 
+    if (window.GGGS_TRUSTED) return;   // your own mod: no guards, only the typed-script fixes above
+
     // Link guard: a game may not send the visitor anywhere else.
     // (The About:blank launcher buttons live in the site itself, not in a game, so they still work.)
     function external(h) {
@@ -144,7 +146,8 @@
   async function getPage(url) {
     let html = await getText(url);
     html = await fixStatic(html, url);
-    const tag = '<base href="' + new URL("./", url).href + '"><script>(' + shim.toString() + ')()<\/script>';
+    const trusted = /\/Gmas\/OldestView\//.test(url) ? "<script>window.GGGS_TRUSTED=1<\/script>" : "";
+    const tag = '<base href="' + new URL("./", url).href + '">' + trusted + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;
@@ -170,7 +173,7 @@
           .then((html) => { this.srcdoc = "<script>window.GGGS_PLAYER=true<\/script>" + html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
       } else if ((url.startsWith(BASE) || url.startsWith(GMAS)) && /\.html($|[?#])/i.test(url)) {
-        lock(this);
+        if (!/\/Gmas\/OldestView\//.test(url)) lock(this);
         getPage(url)
           .then((html) => { this.srcdoc = html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });

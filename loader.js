@@ -170,7 +170,6 @@
     const etFix = isET ? "<style>html,body{width:100%;height:100%;overflow:hidden}#dlg-webgl-canvas{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;display:block}</style><script>(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:true,get:d.get,set:function(v){try{if(!this.crossOrigin&&!/^(data|blob):/.test(String(v)))this.crossOrigin='anonymous';}catch(e){}d.set.call(this,v);}});})();(function(){['width','height'].forEach(function(p){var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,p);if(!d||!d.set)return;Object.defineProperty(CSSStyleDeclaration.prototype,p,{configurable:true,enumerable:true,get:d.get,set:function(v){if(typeof v==='number'||(typeof v==='string'&&/^[0-9.]+$/.test(v)))v=v+'px';d.set.call(this,v);}});});})();<\/script>" : "";
     // Slope: skip the death effect. The marble is the big mesh that is drawn exactly once every frame while you play.
     // When it stops being drawn for two frames, the game restarts at once (self-learning, no game files touched).
-    // Press K to turn this off or on.
     const isSlope = /\/Gmas\/Slope\//.test(url);
     const slopeTag = isSlope ? "<script>(" + (function () {
       var cur = {}, runs = {}, miss = {}, frames = 0, on = true, fired = false;
@@ -208,7 +207,6 @@
       }
       var raf = window.requestAnimationFrame;
       window.requestAnimationFrame = function (f) { return raf.call(window, function (t) { endFrame(); return f(t); }); };
-      window.addEventListener("keydown", function (e) { if (e.key === "k" || e.key === "K") on = !on; });
     }).toString() + ")()<\/script>" : "";
     const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)

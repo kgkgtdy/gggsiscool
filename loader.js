@@ -233,7 +233,25 @@
         ["drawElements", "drawArrays"].forEach(function (n) { var o = p[n]; p[n] = function () { start(); return o.apply(this, arguments); }; });
       });
     }).toString() + ")()<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
+    // Pixel Basher asks for AGI.swf on armorgames.com (blocked cross-site). Point those requests at the AGI.swf
+    // stored beside the game instead. The game files stay unchanged; this only runs in the game frame.
+    const isPB = /\/Gmas\/PixelBasher\//.test(url);
+    const pbTag = isPB ? "<script>(" + (function (agi) {
+      var re = /^https?:\/\/([a-z0-9.-]*\.)?armorgames\.com\/.*agi\.swf([?#].*)?$/i;
+      var realFetch = window.fetch;
+      window.fetch = function (input, init) {
+        var u = typeof input === "string" ? input : (input && input.url);
+        if (u && re.test(u)) return realFetch.call(this, agi, init);
+        return realFetch.call(this, input, init);
+      };
+      var realOpen = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (m, u) {
+        var a = Array.prototype.slice.call(arguments);
+        if (typeof u === "string" && re.test(u)) a[1] = agi;
+        return realOpen.apply(this, a);
+      };
+    }).toString() + ")(" + JSON.stringify(new URL("AGI.swf", url).href) + ")<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + t3Tag + pbTag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

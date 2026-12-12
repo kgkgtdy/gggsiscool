@@ -218,9 +218,8 @@
         cover.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;background:#000;z-index:2147483646;pointer-events:none";
         document.body.appendChild(cover);
       }
-      mk(); document.addEventListener("DOMContentLoaded", mk);
       function start() {
-        if (started) return; started = true;
+        if (started) return; started = true; mk();
         setTimeout(function () { if (cover) cover.remove(); }, COVER_MS);
       }
       [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(function (C) {

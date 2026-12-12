@@ -892,7 +892,8 @@ const titles = {
   [`gggs://${gamse2}/tunnel-rush`]: "Tunnel Rush",
   [`gggs://${gamse2}/flappy-bird`]: "Flappy Bird",
   "gggs://apps/notes": "Notes",
-  "gggs://apps/focus": "Focus Timer"
+  "gggs://apps/focus": "Focus Timer",
+  "gggs://apps/mateo": "Who Was Mateo O Algo?"
 };
 
 
@@ -1189,6 +1190,14 @@ const catalog = [
         category: "apps",
         artClass: "focus-art",
         artLabel: "25:00"
+      },
+      {
+        title: "Who Was Mateo O Algo?",
+        description: "A bobblehead biography: the boy who aimed for Jupiter.",
+        route: "gggs://apps/mateo",
+        category: "apps",
+        artClass: "",
+        artLabel: "Mateo"
       }
     ];
 
@@ -2840,6 +2849,75 @@ frame.setAttribute(
         });
 
         content.append(editor);
+        tab.view.append(content);
+        return;
+      }
+
+      if (route === "gggs://apps/mateo") {
+        const content = pageHeader(
+          "A Bobblehead Biography",
+          "Who Was Mateo O Algo?",
+          "The boy they laughed at, who aimed for Jupiter."
+        );
+
+        const text = document.createElement("article");
+        text.className = "mateo-text";
+        const parts = [
+    ["h2", "Chapter 1: A Boy Who Looked Up"],
+    ["p", "Mateo O. Algo grew up in a small town where most people did not expect much to happen. Mateo expected everything to happen. At night he sat by his window and counted the stars until he lost his place and had to start over."],
+    ["p", "His family did not have much money. His mom worked two jobs and was often very tired. But when Mateo talked about space, she listened, and she never laughed."],
+    ["p", "In third grade, the teacher asked everyone what they wanted to be. Mateo stood up and said, “An astronaut.” The whole class laughed. Mateo sat down, but he did not take it back."],
+    ["h3", "What Does “O Algo” Mean?"],
+    ["p", "“O algo” is Spanish for “or something.”"],
+    ["h2", "Chapter 2: The Loneliest Lunch Table"],
+    ["p", "School was hard. Kids teased Mateo for the way he looked and for the dream he would not give up. They did it almost every day."],
+    ["p", "At lunch, when Mateo sat down at a table, the other kids picked up their trays and moved. He ate alone and drew rockets on his napkins."],
+    ["p", "Some days he wondered if they were right. Maybe astronauts came from other towns and other families. Then night came, the stars came out, and he wondered about something better: how to get there."],
+    ["h3", "If This Happens to You"],
+    ["p", "Being left out hurts, and it is not your fault. Tell an adult you trust, and keep telling until someone helps. If you see someone eating alone, sit down."],
+    ["h2", "Chapter 3: The Rocket Ship"],
+    ["p", "Then came the school project. Mateo built a rocket ship. He used cardboard, tape, a paper towel tube, and every spare evening he had."],
+    ["p", "He carried it to the front of the class. “This is my rocket,” he began. That was as far as he got. The class started laughing and making fun of it."],
+    ["p", "Mateo ended his presentation right there. He carried the rocket home with both arms around it. One fin was bent. That night, he fixed it."],
+    ["h3", "How Does a Rocket Work?"],
+    ["p", "A rocket burns fuel and throws hot gas out of the bottom very fast. Pushing gas down pushes the rocket up. It carries its own oxygen, so it can work in space."],
+    ["h2", "Chapter 4: Someone Believed"],
+    ["p", "Every explorer needs one person who says, “Keep going.” Mateo had his mom. He also found a friend named Case, who wanted to explore space too."],
+    ["p", "Case did not laugh at the rocket. He asked how the fins worked. Mateo talked for an hour."],
+    ["p", "The two studied together, quizzed each other on the planets, and made a deal: if one of them ever got to space, he would try his hardest to bring the other."],
+    ["h2", "Chapter 5: Suiting Up"],
+    ["p", "Mateo grew up. He studied math when it was boring and science when it was difficult. He applied, waited, and applied again."],
+    ["p", "At last, the letter arrived. He read it twice, then handed it to his mom so she could tell him it was real. NASA wanted him."],
+    ["p", "Mateo became the crew’s surface scout for a daring trip to Jupiter."],
+    ["h3", "What Is Jupiter?"],
+    ["p", "Jupiter is the fifth planet from the Sun and the largest in our solar system. It is about 11 times as wide as Earth."],
+    ["p", "It is a gas giant, made mostly of hydrogen and helium, so there is no solid ground to stand on. Its Great Red Spot is a storm bigger than Earth. It has more than 90 known moons, including Europa, which likely hides an ocean under its ice."],
+    ["p", "Robot spacecraft visited first. Then Mateo’s crew set out to see it for themselves."],
+    ["h2", "Chapter 6: Launch Night"],
+    ["p", "On a clear night in 2011, the floodlights came on. The crew stood by the launch pad in white suits, arms around one another, grinning."],
+    ["p", "Back in his old town, people who had once laughed now crowded around their televisions. “Is that Mateo?” they asked. It was."],
+    ["p", "The engines roared. Mateo thought about a cardboard rocket with a bent fin. Then the ground let go."],
+    ["h2", "Chapter 7: Into the Dark"],
+    ["p", "The trip was long. Mateo watched Earth shrink to a blue dot. He saw Jupiter grow from a bright point into a giant striped world."],
+    ["p", "But something was waiting out there. The creatures were called the Kies. The mission went terribly wrong, and Mateo never came home."],
+    ["p", "His town did not laugh anymore. They remembered a boy who was told “no” by almost everyone and went anyway. Some of them wished they had moved their trays over, not away."],
+    ["h2", "Chapter 8: The Legend Keeps Going"],
+    ["p", "Back home, the story of Mateo did not end. His town painted a mural of him by the school doors. Children brought cardboard rockets and lined them up underneath it, bent fins and all."],
+    ["p", "People who never met him began telling his story to one another. Some told it with drawings, some with songs, and some with a new kind of tool."],
+    ["h3", "What Is Generative AI And How Does It Keep The Legend Going?"],
+    ["p", "Generative AI is computer software that makes new pictures, video, voices, music, or writing. It learns patterns from enormous numbers of examples, then produces something new when a person types a request."],
+    ["p", "With it, one person can show Mateo at his school desk, another can launch his rocket, and another can imagine what he saw near Jupiter. Each new telling gets shared and answered, so the legend keeps going."],
+    ["p", "It can also make things that look real but never happened. Before you believe a photo or news clip, ask: Who made this? Can a trusted source confirm it?"],
+    ["p", "So who was Mateo O. Algo? A boy who was laughed at and kept looking up. If you know a kid with a cardboard rocket, don’t laugh. Ask how the fins work."],
+    ["p", "THE END"]
+        ];
+        for (const [tag, value] of parts) {
+          const el = document.createElement(tag);
+          el.textContent = value;
+          text.append(el);
+        }
+
+        content.append(text);
         tab.view.append(content);
         return;
       }

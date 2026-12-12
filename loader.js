@@ -184,7 +184,7 @@
             cnt++;
             var count = idx ? a : b;
             var small = count <= 120;
-            var skip = small && (sawRed || (base && cnt > base + 6));
+            var skip = small && sawRed;
             sawRed = false;
             if (skip) return;
             return o.apply(this, arguments);

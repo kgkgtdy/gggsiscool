@@ -847,6 +847,7 @@ const titles = {
   [`gggs://${gamse2}/minus-b`]: "-b",
   [`gggs://${gamse2}/basket-random`]: "Basket Random",
   [`gggs://${gamse2}/endless-truck`]: "Endless Truck",
+  [`gggs://${gamse2}/slope`]: "Slope",
   [`gggs://${gamse2}/duck-life-4`]: "Duck Life 4",
   [`gggs://${gamse2}/infinite-craft`]: "Infinite Craft",
   [`gggs://${gamse2}/boxes-and-mechanisms`]: "Boxes and Mechanisms",
@@ -1057,6 +1058,14 @@ const catalog = [
     route: `gggs://${gamse2}/endless-truck`,
     category: gamse2,
     image: GMAS_BASE + "Gmas/EndlessTruck/card.png"
+  },
+
+    {
+    title: "Slope",
+    description: "Roll a ball down a neon slope at crazy speed and don't fall off.",
+    route: `gggs://${gamse2}/slope`,
+    category: gamse2,
+    image: GMAS_BASE + "Gmas/Slope/card.png"
   },
   
 
@@ -1756,6 +1765,45 @@ if (route === `gggs://${gamse2}/endless-truck`) {
   }, { once: true });
 
   frame.src = GMAS_BASE + "Gmas/EndlessTruck/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/slope`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Slope";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = GMAS_BASE + "Gmas/Slope/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

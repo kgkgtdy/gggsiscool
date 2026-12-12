@@ -168,49 +168,7 @@
     const isET = /\/Gmas\/EndlessTruck\//.test(url);
     // Endless Truck draws its textures into WebGL; images from raw.githubusercontent need CORS mode or WebGL refuses them
     const etFix = isET ? "<style>html,body{width:100%;height:100%;overflow:hidden}#dlg-webgl-canvas{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;display:block}</style><script>(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:true,get:d.get,set:function(v){try{if(!this.crossOrigin&&!/^(data|blob):/.test(String(v)))this.crossOrigin='anonymous';}catch(e){}d.set.call(this,v);}});})();(function(){['width','height'].forEach(function(p){var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,p);if(!d||!d.set)return;Object.defineProperty(CSSStyleDeclaration.prototype,p,{configurable:true,enumerable:true,get:d.get,set:function(v){if(typeof v==='number'||(typeof v==='string'&&/^[0-9.]+$/.test(v)))v=v+'px';d.set.call(this,v);}});});})();<\/script>" : "";
-    // Slope: skip the death effect. The marble is the big mesh that is drawn exactly once every frame while you play.
-    // When it stops being drawn after a long run, the game restarts at once (self-learning, no game files touched).
-    // Press K to turn this off or on.
-    const isSlope = /\/Gmas\/Slope\//.test(url);
-    const slopeTag = isSlope ? "<script>(" + (function () {
-      var cur = {}, runs = {}, miss = {}, frames = 0, on = true, fired = false;
-      var MIN_COUNT = 300, MIN_RUN = 30, MISS = 1;
-      [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(function (C) {
-        if (!C) return; var p = C.prototype;
-        ["drawElements", "drawArrays"].forEach(function (n) {
-          var o = p[n]; var idx = n === "drawElements";
-          p[n] = function (mode, a, b) {
-            var count = idx ? a : b;
-            if (count >= MIN_COUNT) { var k = n.charAt(4) + mode + ":" + count; cur[k] = (cur[k] || 0) + 1; }
-            return o.apply(this, arguments);
-          };
-        });
-      });
-      function endFrame() {
-        frames++;
-        var k;
-        for (k in cur) {
-          if (cur[k] === 1) { runs[k] = (runs[k] || 0) + 1; miss[k] = 0; }
-          else { runs[k] = 0; miss[k] = 0; }
-        }
-        for (k in runs) {
-          if (!(k in cur)) {
-            miss[k] = (miss[k] || 0) + 1;
-            if (miss[k] >= MISS && runs[k] >= MIN_RUN && on && !fired && frames > 60) {
-              fired = true;
-              setTimeout(function () { try { location.reload(); } catch (e) {} }, 0);
-              return;
-            }
-            if (miss[k] >= MISS) runs[k] = 0;
-          }
-        }
-        cur = {};
-      }
-      var raf = window.requestAnimationFrame;
-      window.requestAnimationFrame = function (f) { return raf.call(window, function (t) { endFrame(); return f(t); }); };
-      window.addEventListener("keydown", function (e) { if (e.key === "k" || e.key === "K") on = !on; });
-    }).toString() + ")()<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + '<script>(' + shim.toString() + ')()<\/script>';
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

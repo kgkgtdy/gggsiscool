@@ -22,7 +22,9 @@
         // which is meaningless in a game frame (about:srcdoc). Give the runtime the real folder instead.
         if (/\/scripts\/main\.js($|[?#])/i.test(u)) {
           const t = new TextDecoder().decode(b);
-          const t2 = t.replace("new RuntimeInterface({", "new RuntimeInterface({baseUrl:document.baseURI,");
+          // main.js also reads its own address (document.currentScript.src), which is a blob: address here.
+          const t2 = t.replace("new RuntimeInterface({", "new RuntimeInterface({baseUrl:document.baseURI,")
+            .replace("const e=document.currentScript.src;", "const e=document.baseURI+\"scripts/main.js\";");
           if (t2 !== t) b = new TextEncoder().encode(t2);
         }
         return URL.createObjectURL(new Blob([b], { type: TYPES[extOf(u)] }));

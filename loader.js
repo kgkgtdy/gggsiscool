@@ -174,7 +174,7 @@
     const isSlope = /\/Gmas\/Slope\//.test(url);
     const slopeTag = isSlope ? "<script>(" + (function () {
       var cur = {}, runs = {}, miss = {}, frames = 0, on = true, fired = false;
-      var MIN_COUNT = 300, MIN_RUN = 180, MISS = 5;
+      var MIN_COUNT = 300, MIN_RUN = 30, MISS = 1;
       [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(function (C) {
         if (!C) return; var p = C.prototype;
         ["drawElements", "drawArrays"].forEach(function (n) {
@@ -196,7 +196,7 @@
         for (k in runs) {
           if (!(k in cur)) {
             miss[k] = (miss[k] || 0) + 1;
-            if (miss[k] >= MISS && runs[k] >= MIN_RUN && on && !fired && frames > 240) {
+            if (miss[k] >= MISS && runs[k] >= MIN_RUN && on && !fired && frames > 60) {
               fired = true;
               setTimeout(function () { try { location.reload(); } catch (e) {} }, 0);
               return;

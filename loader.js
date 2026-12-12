@@ -208,7 +208,27 @@
       var raf = window.requestAnimationFrame;
       window.requestAnimationFrame = function (f) { return raf.call(window, function (t) { endFrame(); return f(t); }); };
     }).toString() + ")()<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + '<script>(' + shim.toString() + ')()<\/script>';
+    // T Cubed: keep the screen black while the intro picture and warning screen play (timed from the first drawn frame)
+    const isT3 = /\/Gmas\/T3\//.test(url);
+    const t3Tag = isT3 ? "<script>(" + (function () {
+      var COVER_MS = 8000, started = false, cover;
+      function mk() {
+        if (cover || !document.body) return;
+        cover = document.createElement("div");
+        cover.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;background:#000;z-index:2147483646;pointer-events:none";
+        document.body.appendChild(cover);
+      }
+      mk(); document.addEventListener("DOMContentLoaded", mk);
+      function start() {
+        if (started) return; started = true;
+        setTimeout(function () { if (cover) cover.remove(); }, COVER_MS);
+      }
+      [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(function (C) {
+        if (!C) return; var p = C.prototype;
+        ["drawElements", "drawArrays"].forEach(function (n) { var o = p[n]; p[n] = function () { start(); return o.apply(this, arguments); }; });
+      });
+    }).toString() + ")()<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

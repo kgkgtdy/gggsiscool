@@ -168,7 +168,29 @@
     const isET = /\/Gmas\/EndlessTruck\//.test(url);
     // Endless Truck draws its textures into WebGL; images from raw.githubusercontent need CORS mode or WebGL refuses them
     const etFix = isET ? "<style>html,body{width:100%;height:100%;overflow:hidden}#dlg-webgl-canvas{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;display:block}</style><script>(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:true,get:d.get,set:function(v){try{if(!this.crossOrigin&&!/^(data|blob):/.test(String(v)))this.crossOrigin='anonymous';}catch(e){}d.set.call(this,v);}});})();(function(){['width','height'].forEach(function(p){var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,p);if(!d||!d.set)return;Object.defineProperty(CSSStyleDeclaration.prototype,p,{configurable:true,enumerable:true,get:d.get,set:function(v){if(typeof v==='number'||(typeof v==='string'&&/^[0-9.]+$/.test(v)))v=v+'px';d.set.call(this,v);}});});})();<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + '<script>(' + shim.toString() + ')()<\/script>';
+    // Slope: hide the red cube debris of the death effect (only cube-sized meshes drawn with a red color; game files untouched)
+    const isSlope = /\/Gmas\/Slope\//.test(url);
+    const slopeTag = isSlope ? "<script>(" + (function () {
+      var sawRed = false;
+      function isRed(a, b, c) { return a > 0.6 && b < 0.35 && c < 0.35; }
+      [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(function (C) {
+        if (!C) return; var p = C.prototype;
+        ["uniform4f", "uniform3f"].forEach(function (n) { var o = p[n]; p[n] = function (l, a, b, c) { if (isRed(a, b, c)) sawRed = true; return o.apply(this, arguments); }; });
+        ["uniform4fv", "uniform3fv"].forEach(function (n) { var o = p[n]; p[n] = function (l, v) { try { if (isRed(v[0], v[1], v[2])) sawRed = true; } catch (e) {} return o.apply(this, arguments); }; });
+        ["drawElements", "drawArrays"].forEach(function (n) {
+          var o = p[n]; var idx = n === "drawElements";
+          p[n] = function (mode, a, b) {
+            var count = idx ? a : b;
+            var cube = count === 36 || count === 24;
+            var skip = sawRed && cube;
+            sawRed = false;
+            if (skip) return;
+            return o.apply(this, arguments);
+          };
+        });
+      });
+    }).toString() + ")()<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

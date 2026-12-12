@@ -869,7 +869,7 @@ const titles = {
   [`gggs://${gamse2}/death-run-3d`]: "Death Run 3D",
   [`gggs://${gamse2}/sling-drift`]: "Sling Drift",
   [`gggs://${gamse2}/uphill-bus-simulator-3d`]: "Uphill Bus Simulator 3D",
-  [`gggs://${gamse2}/run-3`]: "Run 3",
+  [`gggs://${gamse2}/minus-3`]: "-3",
   [`gggs://${gamse2}/duck-life-4`]: "Duck Life 4",
   [`gggs://${gamse2}/infinite-craft`]: "Infinite Craft",
   [`gggs://${gamse2}/boxes-and-mechanisms`]: "Boxes and Mechanisms",
@@ -1147,11 +1147,11 @@ const catalog = [
   },
 
   {
-    title: "Run 3",
-    description: "Run through space, jump the gaps and dodge the obstacles.",
-    route: `gggs://${gamse2}/run-3`,
+    title: "-3",
+    description: "A Baldi's Basics mod: minus three.",
+    route: `gggs://${gamse2}/minus-3`,
     category: gamse2,
-    image: GMAS_BASE + "Gmas/Run3/card.png"
+    image: GMAS_BASE + "Gmas/Minus3/card.png"
   },
   
 
@@ -2022,7 +2022,7 @@ if (route === `gggs://${gamse2}/classic-remastered`) {
   return;
 }
 
-if (route === `gggs://${gamse2}/run-3`) {
+if (route === `gggs://${gamse2}/minus-3`) {
   const previousStyle = tab.view.getAttribute("style");
 
   tab.view.style.position = "relative";
@@ -2030,7 +2030,7 @@ if (route === `gggs://${gamse2}/run-3`) {
 
   const frame = document.createElement("iframe");
   frame.className = "game-frame";
-  frame.title = "Run 3";
+  frame.title = "-3";
   frame.allow = "fullscreen";
   frame.allowFullscreen = true;
 
@@ -2045,7 +2045,7 @@ if (route === `gggs://${gamse2}/run-3`) {
     frame.focus();
   }, { once: true });
 
-  frame.src = GMAS_BASE + "Gmas/Run3/index.html";
+  frame.src = GMAS_BASE + "Gmas/Minus3/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

@@ -27,6 +27,12 @@
             .replace("const e=document.currentScript.src;", "const e=document.baseURI+\"scripts/main.js\";");
           if (t2 !== t) b = new TextEncoder().encode(t2);
         }
+        // Unity's loader resolves StreamingAssets against document.URL (about:srcdoc in a game frame): use the page's real base.
+        if (/\.loader\.js($|[?#])/i.test(u)) {
+          const t = new TextDecoder().decode(b);
+          const t2 = t.split("new URL(c.streamingAssetsUrl,document.URL)").join("new URL(c.streamingAssetsUrl,document.baseURI)");
+          if (t2 !== t) b = new TextEncoder().encode(t2);
+        }
         return URL.createObjectURL(new Blob([b], { type: TYPES[extOf(u)] }));
       }));
   }

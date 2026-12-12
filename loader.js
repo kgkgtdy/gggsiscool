@@ -192,7 +192,9 @@
       show("debug on; base=" + document.baseURI.slice(-40));
       setTimeout(function () { var c = document.getElementById("dlg-webgl-canvas"); var g = c && (c.getContext("webgl") || c.getContext("experimental-webgl")); show("t+4s canvas=" + !!c + " gl=" + !!g + " famobi=" + (typeof window.famobi) + " DLG=" + (typeof window.DLG_WebGLStart)); }, 4000);
     }).toString() + ")()<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + dbgTag + '<script>(' + shim.toString() + ')()<\/script>';
+    // Endless Truck draws its textures into WebGL; images from raw.githubusercontent need CORS mode or WebGL refuses them
+    const etFix = isET ? "<script>(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:true,get:d.get,set:function(v){try{if(!this.crossOrigin&&!/^(data|blob):/.test(String(v)))this.crossOrigin='anonymous';}catch(e){}d.set.call(this,v);}});})()<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + dbgTag + etFix + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

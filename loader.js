@@ -165,36 +165,10 @@
     const trusted = isOV ? "<script>window.GGGS_TRUSTED=1;window.__OV_SEARCH=" + JSON.stringify(OV_SEARCH) + "<\/script>" : "";
     // Geometry Dash sets its own <base> (its asset CDN) and needs it kept; every other page gets a base at its own folder.
     const ownBase = /\/Gmas\/GD\//.test(url);
-    // TEMP debug box for Endless Truck
     const isET = /\/Gmas\/EndlessTruck\//.test(url);
-    const dbgTag = isET ? "<script>(" + (function () {
-      var box; var lines = [];
-      function show(t) {
-        lines.push(t); if (lines.length > 40) lines.shift();
-        if (!box) { box = document.createElement("pre"); box.id = "ggdbg";
-          box.style.cssText = "position:fixed;left:0;right:0;top:0;max-height:45%;overflow:auto;margin:0;padding:4px;background:rgba(0,0,0,.85);color:#0f0;font:10px monospace;z-index:2147483647;white-space:pre-wrap;word-break:break-all";
-          (document.body || document.documentElement).appendChild(box); }
-        box.textContent = lines.join("\n");
-      }
-      window.addEventListener("error", function (e) {
-        var t = e.target;
-        if (t && t !== window && (t.src || t.href)) show("RES FAIL " + (t.src || t.href).slice(0, 120));
-        else show("ERR " + e.message + " @" + (e.filename || "").slice(-40) + ":" + e.lineno);
-      }, true);
-      window.addEventListener("unhandledrejection", function (e) { show("REJ " + (e.reason && (e.reason.stack || e.reason.message || e.reason))); });
-      ["error", "warn", "log"].forEach(function (k) { var o = console[k]; console[k] = function () { try { show(k + ": " + [].slice.call(arguments).join(" ").slice(0, 200)); } catch (x) {} return o.apply(console, arguments); }; });
-      var xo = XMLHttpRequest.prototype.open;
-      XMLHttpRequest.prototype.open = function (m, u) {
-        var x = this; x.addEventListener("loadend", function () { if (x.status >= 400 || x.status === 0) show("XHR " + x.status + " " + String(u).slice(0, 100)); });
-        return xo.apply(this, arguments);
-      };
-      var st = HTMLScriptElement.prototype.__lookupSetter__("src");
-      show("debug on; base=" + document.baseURI.slice(-40));
-      setTimeout(function () { var c = document.getElementById("dlg-webgl-canvas"); var g = c && (c.getContext("webgl") || c.getContext("experimental-webgl")); show("t+4s canvas=" + !!c + " gl=" + !!g + " famobi=" + (typeof window.famobi) + " DLG=" + (typeof window.DLG_WebGLStart)); }, 4000);
-    }).toString() + ")()<\/script>" : "";
     // Endless Truck draws its textures into WebGL; images from raw.githubusercontent need CORS mode or WebGL refuses them
     const etFix = isET ? "<style>html,body{width:100%;height:100%;overflow:hidden}#dlg-webgl-canvas{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;display:block}</style><script>(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:true,get:d.get,set:function(v){try{if(!this.crossOrigin&&!/^(data|blob):/.test(String(v)))this.crossOrigin='anonymous';}catch(e){}d.set.call(this,v);}});})();(function(){['width','height'].forEach(function(p){var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,p);if(!d||!d.set)return;Object.defineProperty(CSSStyleDeclaration.prototype,p,{configurable:true,enumerable:true,get:d.get,set:function(v){if(typeof v==='number'||(typeof v==='string'&&/^[0-9.]+$/.test(v)))v=v+'px';d.set.call(this,v);}});});})();<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + dbgTag + etFix + '<script>(' + shim.toString() + ')()<\/script>';
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

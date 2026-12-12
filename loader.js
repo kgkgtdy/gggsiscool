@@ -163,7 +163,9 @@
     const trusted = isOV ? "<script>window.GGGS_TRUSTED=1;window.__OV_SEARCH=" + JSON.stringify(OV_SEARCH) + "<\/script>" : "";
     // Geometry Dash sets its own <base> (its asset CDN) and needs it kept; every other page gets a base at its own folder.
     const ownBase = /\/Gmas\/GD\//.test(url);
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + '<script>(' + shim.toString() + ')()<\/script>';
+    // Temporary: Basket Random shows its errors on screen (the phone has no console).
+    const dbg = /\/Gmas\/BasketRandom\//.test(url) ? "<script>(function(){var b=document.createElement('div');b.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;background:rgba(0,0,0,.85);color:#ff8;font:11px/1.3 monospace;padding:4px;z-index:2147483647;white-space:pre-wrap';var L=[];function add(t){L.push(String(t).slice(0,300));if(L.length>25)L.shift();b.textContent=L.join('\\n');if(!b.parentNode&&document.documentElement)document.documentElement.appendChild(b)}b.onclick=function(){b.style.display='none'};addEventListener('error',function(e){add('ERR '+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno)});addEventListener('unhandledrejection',function(e){add('REJ '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason))});['error','warn'].forEach(function(k){var o=console[k];console[k]=function(){try{add(k.toUpperCase()+' '+[].slice.call(arguments).map(function(x){return x&&x.message||x}).join(' '))}catch(e){}return o.apply(console,arguments)}});add('debug overlay on (tap to hide)')})()<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + '<script>(' + shim.toString() + ')()<\/script>' + dbg;
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

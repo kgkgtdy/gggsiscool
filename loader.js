@@ -168,7 +168,37 @@
     const isET = /\/Gmas\/EndlessTruck\//.test(url);
     // Endless Truck draws its textures into WebGL; images from raw.githubusercontent need CORS mode or WebGL refuses them
     const etFix = isET ? "<style>html,body{width:100%;height:100%;overflow:hidden}#dlg-webgl-canvas{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;display:block}</style><script>(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:true,get:d.get,set:function(v){try{if(!this.crossOrigin&&!/^(data|blob):/.test(String(v)))this.crossOrigin='anonymous';}catch(e){}d.set.call(this,v);}});})();(function(){['width','height'].forEach(function(p){var d=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,p);if(!d||!d.set)return;Object.defineProperty(CSSStyleDeclaration.prototype,p,{configurable:true,enumerable:true,get:d.get,set:function(v){if(typeof v==='number'||(typeof v==='string'&&/^[0-9.]+$/.test(v)))v=v+'px';d.set.call(this,v);}});});})();<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + '<script>(' + shim.toString() + ')()<\/script>';
+    // Slope: probe for the red death effect (temporary HUD, no game files touched)
+    const isSlope = /\/Gmas\/Slope\//.test(url);
+    const slopeTag = isSlope ? "<script>(" + (function () {
+      var cur = { d: 0, red: 0, big: 0, groups: {} }, last = cur, maxD = 0, redNow = false, hide = false;
+      var hud;
+      function isRed(a, b, c) { return a > 0.6 && b < 0.35 && c < 0.35; }
+      [WebGLRenderingContext, window.WebGL2RenderingContext].forEach(function (C) {
+        if (!C) return; var p = C.prototype;
+        ["uniform4f", "uniform3f"].forEach(function (n) { var o = p[n]; p[n] = function (l, a, b, c) { redNow = isRed(a, b, c); return o.apply(this, arguments); }; });
+        ["uniform4fv", "uniform3fv"].forEach(function (n) { var o = p[n]; p[n] = function (l, v) { try { redNow = isRed(v[0], v[1], v[2]); } catch (e) {} return o.apply(this, arguments); }; });
+        ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"].forEach(function (n) {
+          var o = p[n]; if (!o) return;
+          p[n] = function (mode, a, b) {
+            cur.d++; if (redNow) cur.red++;
+            var k = n.slice(4, 9) + ":" + (n === "drawElements" || n === "drawElementsInstanced" ? a : b) + (redNow ? "R" : "");
+            cur.groups[k] = (cur.groups[k] || 0) + 1;
+            if (hide && redNow) return;
+            return o.apply(this, arguments);
+          };
+        });
+      });
+      var raf = window.requestAnimationFrame;
+      window.requestAnimationFrame = function (f) { return raf.call(window, function (t) { last = cur; if (cur.d > maxD) maxD = cur.d; cur = { d: 0, red: 0, groups: {} }; return f(t); }); };
+      setInterval(function () {
+        if (!hud) { hud = document.createElement("pre"); hud.style.cssText = "position:fixed;left:0;top:0;margin:0;padding:3px;background:rgba(0,0,0,.7);color:#0f0;font:10px monospace;z-index:2147483647;pointer-events:none"; (document.body || document.documentElement).appendChild(hud); }
+        var g = Object.keys(last.groups).sort(function (a, b) { return last.groups[b] - last.groups[a]; }).slice(0, 6).map(function (k) { return k + " x" + last.groups[k]; }).join("\n");
+        hud.textContent = "draws " + last.d + " red " + last.red + " max " + maxD + " hide=" + hide + " (press H)\n" + g;
+      }, 300);
+      window.addEventListener("keydown", function (e) { if (e.key === "h" || e.key === "H") hide = !hide; });
+    }).toString() + ")()<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

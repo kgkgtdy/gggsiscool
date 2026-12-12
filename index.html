@@ -2981,10 +2981,11 @@ if (route === "gggs://music") {
 }
 
 if (route === "gggs://landing") {
+        const gameCount = catalog.filter((item) => item.category === gamse2).length;
         const content = pageHeader(
           "Goo Goo Gaga Santa",
           "V2 is here.",
-          ""
+          `${gameCount} games`
         );
 
         

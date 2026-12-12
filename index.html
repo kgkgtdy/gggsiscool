@@ -308,6 +308,20 @@
   display: none;
 }
 
+.library-card { position: relative; }
+.card-copy {
+  opacity: 0;
+  transition: opacity 140ms ease;
+  pointer-events: none;
+}
+.library-card:hover .card-copy,
+.library-card:focus-visible .card-copy {
+  opacity: 1;
+}
+@media (hover: none) {
+  .card-copy { opacity: 1; }
+}
+
   .app-art {
     display: flex;
     align-items: flex-end;

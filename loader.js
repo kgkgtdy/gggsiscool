@@ -17,7 +17,16 @@
   function blobUrl(u) {
     return (blobCache[u] = blobCache[u] || fetch(u)
       .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status + " for " + u); return r.arrayBuffer(); })
-      .then((b) => URL.createObjectURL(new Blob([b], { type: TYPES[extOf(u)] }))));
+      .then((b) => {
+        // Construct 3 games work out where their files are from location.origin + location.pathname,
+        // which is meaningless in a game frame (about:srcdoc). Give the runtime the real folder instead.
+        if (/\/scripts\/main\.js($|[?#])/i.test(u)) {
+          const t = new TextDecoder().decode(b);
+          const t2 = t.replace("new RuntimeInterface({", "new RuntimeInterface({baseUrl:document.baseURI,");
+          if (t2 !== t) b = new TextEncoder().encode(t2);
+        }
+        return URL.createObjectURL(new Blob([b], { type: TYPES[extOf(u)] }));
+      }));
   }
 
   // Runs inside every page we build: fixes scripts and stylesheets added while the page runs.

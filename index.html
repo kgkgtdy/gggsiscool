@@ -869,6 +869,7 @@ const titles = {
   [`gggs://${gamse2}/death-run-3d`]: "Death Run 3D",
   [`gggs://${gamse2}/sling-drift`]: "Sling Drift",
   [`gggs://${gamse2}/uphill-bus-simulator-3d`]: "Uphill Bus Simulator 3D",
+  [`gggs://${gamse2}/run-3`]: "Run 3",
   [`gggs://${gamse2}/duck-life-4`]: "Duck Life 4",
   [`gggs://${gamse2}/infinite-craft`]: "Infinite Craft",
   [`gggs://${gamse2}/boxes-and-mechanisms`]: "Boxes and Mechanisms",
@@ -1143,6 +1144,14 @@ const catalog = [
     route: `gggs://${gamse2}/uphill-bus-simulator-3d`,
     category: gamse2,
     image: GMAS_BASE + "Gmas/UphillBusSimulator3D/card.png"
+  },
+
+  {
+    title: "Run 3",
+    description: "Run through space, jump the gaps and dodge the obstacles.",
+    route: `gggs://${gamse2}/run-3`,
+    category: gamse2,
+    image: GMAS_BASE + "Gmas/Run3/card.png"
   },
   
 
@@ -1998,6 +2007,45 @@ if (route === `gggs://${gamse2}/classic-remastered`) {
   }, { once: true });
 
   frame.src = GMAS_BASE + "Gmas/ClassicRemastered/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/run-3`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Run 3";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = GMAS_BASE + "Gmas/Run3/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

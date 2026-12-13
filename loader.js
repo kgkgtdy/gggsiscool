@@ -233,6 +233,18 @@
         ["drawElements", "drawArrays"].forEach(function (n) { var o = p[n]; p[n] = function () { start(); return o.apply(this, arguments); }; });
       });
     }).toString() + ")()<\/script>" : "";
+    // +1 Obby Tsunami Runner loads its Unity loader from a script it creates itself, so the static-script patch
+    // never reaches it. Fetch the loader here, fix its StreamingAssets address in memory, and run it from a blob.
+    // The game files stay unchanged.
+    if (/\/Gmas\/ObbyTsunami\//.test(url)) {
+      html = html.split("script.src = loaderUrl;").join("");
+      html = html.split("document.body.appendChild(script);").join(
+        "fetch(loaderUrl).then(function (r) { return r.text(); }).then(function (t) {" +
+        "t = t.split('new URL(w.streamingAssetsUrl,document.URL)').join('new URL(w.streamingAssetsUrl,document.baseURI)');" +
+        "script.src = URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));" +
+        "document.body.appendChild(script); });"
+      );
+    }
     const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)

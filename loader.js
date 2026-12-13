@@ -249,7 +249,7 @@
     // ad frames and scripts as they appear. Nothing in the game files is changed.
     const isObby2 = /\/Gmas\/ObbyTsunami\//.test(url);
     const obbyTag = isObby2 ? "<script>(" + (function () {
-      var bad = /api\.gamemonetize\.com|www\.gamemonetize\.com|googlesyndication|doubleclick|googleads|googletagmanager|google-analytics|gen_204|wgplayer|adtrafficquality|8fat\.com\/(ad|ads)/i;
+      var bad = /api\.gamemonetize\.com|www\.gamemonetize\.com|googlesyndication|doubleclick|googleads|gampad|imasdk\.googleapis\.com|adtrafficquality|googletagmanager|google-analytics|gen_204|s0\.2mdn\.net|2mdn\.net|googlevideo\.com|gvt1\.com|wgplayer|8fat\.com\/(ad|ads)/i;
       var f = window.fetch;
       window.fetch = function (i, n) {
         var u = typeof i === "string" ? i : (i && i.url) || "";

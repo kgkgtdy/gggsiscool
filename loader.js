@@ -245,7 +245,35 @@
         "document.body.appendChild(script); });"
       );
     }
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
+    // +1 Obby Tsunami Runner shows GameMonetize ads inside the game. Block requests to the ad hosts and remove
+    // ad frames and scripts as they appear. Nothing in the game files is changed.
+    const isObby2 = /\/Gmas\/ObbyTsunami\//.test(url);
+    const obbyTag = isObby2 ? "<script>(" + (function () {
+      var bad = /gamemonetize|googlesyndication|doubleclick|googleads|wgplayer|google\.com\/(pagead|recaptcha)|adtrafficquality|8fat\.com\/(ad|ads)/i;
+      var f = window.fetch;
+      window.fetch = function (i, n) {
+        var u = typeof i === "string" ? i : (i && i.url) || "";
+        if (bad.test(u)) return Promise.reject(new TypeError("blocked"));
+        return f.call(this, i, n);
+      };
+      var o = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (m, u) {
+        var a = [].slice.call(arguments);
+        if (bad.test(String(a[1]))) a[1] = "data:,";
+        return o.apply(this, a);
+      };
+      function clean(n) {
+        if (!n || n.nodeType !== 1) return;
+        if ((n.tagName === "IFRAME" || n.tagName === "SCRIPT" || n.tagName === "IMG") && bad.test(n.src || "")) n.remove();
+      }
+      new MutationObserver(function (ms) {
+        ms.forEach(function (m) {
+          if (m.type === "attributes") clean(m.target);
+          m.addedNodes.forEach(clean);
+        });
+      }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+    }).toString() + ")()<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + obbyTag + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

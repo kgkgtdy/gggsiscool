@@ -274,6 +274,19 @@
           m.addedNodes.forEach(clean);
         });
       }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+      // The game waits for the ad SDK to report that the ad has finished. The SDK is blocked, so send that
+      // message to the game ourselves once the game instance exists.
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        try {
+          if (typeof ygGameInstance !== "undefined" && ygGameInstance) {
+            ygGameInstance.SendMessage("YG2Instance", "CloseInterAdv");
+            clearInterval(iv);
+          }
+        } catch (e) {}
+        if (tries > 200) clearInterval(iv);
+      }, 500);
     }).toString() + ")()<\/script>" : "";
     const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + obbyTag + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)

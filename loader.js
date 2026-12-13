@@ -237,6 +237,9 @@
     // never reaches it. Fetch the loader here, fix its StreamingAssets address in memory, and run it from a blob.
     // The game files stay unchanged.
     if (/\/Gmas\/ObbyTsunami\//.test(url)) {
+      // Show Unity's errors in the console instead of a popup, so a harmless one cannot stop the game
+      // (the ad stand-ins can raise one), and keep going.
+      html = html.split("companyName:").join("errorHandler: function (m, f, l) { console.log('[GGGS Obby error]', m, f, l); return true; }, companyName:");
       html = html.split("script.src = loaderUrl;").join("");
       html = html.split("document.body.appendChild(script);").join(
         "fetch(loaderUrl).then(function (r) { return r.text(); }).then(function (t) {" +

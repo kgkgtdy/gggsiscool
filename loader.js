@@ -274,6 +274,13 @@
           m.addedNodes.forEach(clean);
         });
       }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+      // Stand-in for the blocked ad SDK: when the game asks for an ad, report that it closed straight away.
+      var closeAd = function () {
+        setTimeout(function () {
+          try { if (typeof ygGameInstance !== "undefined" && ygGameInstance) ygGameInstance.SendMessage("YG2Instance", "CloseInterAdv"); } catch (e) {}
+        }, 100);
+      };
+      window.sdk = { showBanner: closeAd, showInterstitial: closeAd, showRewardedVideo: closeAd, showRewarded: closeAd };
       // The game waits for the ad SDK to report that the ad has finished. The SDK is blocked, so send that
       // message to the game ourselves once the game instance exists.
       var tries = 0;

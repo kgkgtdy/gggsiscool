@@ -298,7 +298,50 @@
         if (tries > 200) clearInterval(iv);
       }, 500);
     }).toString() + ")()<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + obbyTag + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
+    // Euro Cargo loads an ad SDK (api.distributegames.com, the old GameMonetize host) from inside the game. Block it and
+    // the ad hosts, and answer its ad calls with "ad finished" so the game keeps running. Game files stay unchanged.
+    const isEuro = /\/Gmas\/EuroCargo\//.test(url);
+    const euroTag = isEuro ? "<script>(" + (function () {
+      var bad = /distributegames|gamemonetize|googlesyndication|doubleclick|googleads|gampad|imasdk\.googleapis\.com|adtrafficquality|googletagmanager|google-analytics|gen_204|2mdn\.net|googlevideo\.com|wgplayer/i;
+      var f = window.fetch;
+      window.fetch = function (i, n) {
+        var u = typeof i === "string" ? i : (i && i.url) || "";
+        if (bad.test(u)) return Promise.resolve(new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } }));
+        return f.call(this, i, n);
+      };
+      var o = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (m, u) {
+        var a = [].slice.call(arguments);
+        if (bad.test(String(a[1]))) a[1] = "data:application/json,{}";
+        return o.apply(this, a);
+      };
+      var sb = navigator.sendBeacon;
+      if (sb) navigator.sendBeacon = function (u, d) { if (bad.test(String(u))) return true; return sb.call(navigator, u, d); };
+      var ce = Document.prototype.createElement;
+      Document.prototype.createElement = function (t) {
+        var el = ce.apply(this, arguments);
+        if (String(t).toLowerCase() === "script") {
+          var d = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+          Object.defineProperty(el, "src", { configurable: true, get: function () { return d.get.call(el); },
+            set: function (v) { d.set.call(el, bad.test(String(v)) ? "data:text/javascript," : v); } });
+        }
+        return el;
+      };
+      new MutationObserver(function (ms) {
+        ms.forEach(function (m) {
+          m.addedNodes.forEach(function (n) {
+            if (n.nodeType === 1 && (n.tagName === "IFRAME" || n.tagName === "SCRIPT" || n.tagName === "IMG") && bad.test(n.src || "")) n.remove();
+          });
+        });
+      }).observe(document.documentElement, { childList: true, subtree: true });
+      var done = function () {
+        setTimeout(function () {
+          try { if (window.gameInstance) window.gameInstance.SendMessage("DistributeGames", "ResumeGame"); } catch (e) {}
+        }, 100);
+      };
+      window.sdk = { showBanner: done, showInterstitial: done, showRewardedVideo: done, showRewarded: done };
+    }).toString() + ")()<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + obbyTag + euroTag + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

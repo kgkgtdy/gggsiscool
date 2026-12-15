@@ -341,7 +341,27 @@
       };
       window.sdk = { showBanner: done, showInterstitial: done, showRewardedVideo: done, showRewarded: done };
     }).toString() + ")()<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + obbyTag + euroTag + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
+    // -b checks that the page host resolves to its author's server by asking dns.google. Answer that one lookup
+    // in the page with the address it expects. The game files stay unchanged.
+    const isMinusB = /\/Gmas\/MinusB\//.test(url);
+    const minusBTag = isMinusB ? "<script>(" + (function () {
+      var re = /^https?:\/\/dns\.google\/resolve\?/i;
+      var reply = JSON.stringify({ Status: 0, TC: false, RD: true, RA: true, AD: false, CD: false,
+        Question: [{ name: "x.", type: 1 }], Answer: [{ name: "x.", type: 1, TTL: 300, data: "205.209.125.106" }] });
+      var f = window.fetch;
+      window.fetch = function (i, n) {
+        var u = typeof i === "string" ? i : (i && i.url) || "";
+        if (re.test(u)) return Promise.resolve(new Response(reply, { status: 200, headers: { "Content-Type": "application/dns-json" } }));
+        return f.call(this, i, n);
+      };
+      var o = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (m, u) {
+        var a = [].slice.call(arguments);
+        if (re.test(String(a[1]))) { a[0] = "GET"; a[1] = "data:application/json," + encodeURIComponent(reply); }
+        return o.apply(this, a);
+      };
+    }).toString() + ")()<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + obbyTag + euroTag + minusBTag + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

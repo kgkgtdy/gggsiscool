@@ -162,6 +162,22 @@
   // Fetch an HTML file and point its relative links at the folder it came from.
   async function getPage(url) {
     let html = await getText(url);
+    // It's All Gone (Baldi mod) is made of ES modules that import each other by relative path and through an
+    // import map. Served as text/plain from raw.githubusercontent they cannot run, and as separate blob copies
+    // their imports would break, so hand them to each other as blob URLs, in memory only (files stay unchanged).
+    if (/\/Gmas\/ItsAllGone\//.test(url) && /type="module"/.test(html)) {
+      const jsText = (n) => getText(new URL("js/" + n, url).href);
+      const mk = (t) => URL.createObjectURL(new Blob([t], { type: "text/javascript" }));
+      const three = mk(await jsText("three.module.min.js"));
+      const bgu = mk((await jsText("BufferGeometryUtils.js")).split("'three'").join("'" + three + "'"));
+      const ui = mk(await jsText("ui.js"));
+      const game = (await jsText("game.js"))
+        .split("'three'").join("'" + three + "'")
+        .split("'./BufferGeometryUtils.js'").join("'" + bgu + "'")
+        .split("'./ui.js'").join("'" + ui + "'");
+      html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/, "")
+        .replace('<script type="module" src="js/game.js"></script>', '<script type="module" src="' + mk(game) + '"></script>');
+    }
     html = await fixStatic(html, url);
     const isOV = /\/Gmas\/OldestView\//.test(url);
     // Ultra Rewrite X reads its options from the page address (?skip=1&hide=1...). A game frame has no

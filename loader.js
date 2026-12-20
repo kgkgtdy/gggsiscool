@@ -282,8 +282,10 @@
       html = html.split("document.body.appendChild(loader);").join(
         "fetch('Build/1.4.loader.js').then(function (r) { return r.text(); }).then(function (t) {" +
         "t = t.replace(/new URL\\((\\w+)\\.streamingAssetsUrl,document\\.URL\\)/g, 'new URL($1.streamingAssetsUrl,document.baseURI)');" +
+        "return fetch('Build/1.4.framework.js.br').then(function (r2) { return r2.text(); }).then(function (fw) {" +
+        "config.frameworkUrl = URL.createObjectURL(new Blob([fw], { type: 'text/javascript' }));" +
         "loader.src = URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));" +
-        "document.body.appendChild(loader); });"
+        "document.body.appendChild(loader); }); });"
       );
     }
     // +1 Obby Tsunami Runner shows GameMonetize ads inside the game. Block requests to the ad hosts and remove

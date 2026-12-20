@@ -1490,10 +1490,11 @@ function gameSlug(route) {
 
 function recordPlay(route) {
   const slug = gameSlug(route);
-  if (!slug || !GAME_TAGS[slug]) return;
+  if (!slug) return;
   try {
     const played = readPlayed();
     const entry = played[slug] || { n: 0, t: 0 };
+    if (Date.now() - entry.t < 3000) return;
     entry.n += 1;
     entry.t = Date.now();
     played[slug] = entry;
@@ -1501,10 +1502,53 @@ function recordPlay(route) {
   } catch (e) {}
 }
 
+// Keywords are found automatically from each game's title and description, so a game added to the
+// catalog later gets matched without touching this list. (GAME_TAGS above is only an optional bonus,
+// and a catalog item may also carry its own `tags: [...]`.)
+const TAG_RULES = [
+  [/baldi|basics|bbcr|bb\+|mall|school/, ["baldi", "school", "firstperson"]],
+  [/\bmod\b|rewrite|decompile|port\b/, ["mod"]],
+  [/horror|scary|creep|jumpscare|haunt|nightmare|fnaf|backrooms/, ["horror"]],
+  [/minecraft|pocket edition/, ["minecraft", "sandbox", "building"]],
+  [/\bcraft(ing)?\b|merge|combine elements/, ["crafting", "sandbox"]],
+  [/drive|driving|\bcars?\b|drift|race|racing|\bbus\b|truck|cargo|motor|bike|stunt|wheelie|vehicle|road|ride|kart|cart/, ["driving", "vehicle"]],
+  [/truck|cargo/, ["trucks"]],
+  [/drift|race|racing|kart/, ["racing"]],
+  [/bike|motorcycle|wheelie|stunt/, ["bike", "stunts"]],
+  [/simulator|simulation|\bsim\b/, ["simulator"]],
+  [/\brun\b|runner|running|dash|endless|surf|dodge|rush|slope|obby|parkour/, ["runner", "reflex"]],
+  [/endless|infinite/, ["endless"]],
+  [/tunnel|slope|rush|fast|speed|crazy/, ["speed"]],
+  [/obby|roblox/, ["obby"]],
+  [/3d/, ["3d"]],
+  [/puzzle|logic|goal|solve|mechanism|brain|roll the block|number|match/, ["puzzle"]],
+  [/physics|wobbl|ragdoll|jelly|balance|tipping|mechanism/, ["physics"]],
+  [/basket|soccer|football|golf|sport|hoop|\bball\b/, ["sports"]],
+  [/tower defense|bloons|defend|\btd\b/, ["strategy", "towerdefense"]],
+  [/ruffle|flash|swf/, ["flash"]],
+  [/pac-?man|dino|flappy|retro|arcade|popcat|pop as fast|tomb|maze|tile/, ["arcade"]],
+  [/classic|retro|original|2048|pac-?man/, ["classic"]],
+  [/click|pop as fast|\btap\b/, ["clicker"]],
+  [/maze|tomb|dash through/, ["maze"]],
+  [/music|musical|rhythm|beat|song|instrument|piano|drum/, ["music"]],
+  [/sound|soundboard|noise|sfx|audio|loud/, ["sound"]],
+  [/meme|funny|vine|boom/, ["memes", "fun"]],
+  [/\bkids?\b|baby|toddler/, ["kids"]],
+  [/duck|\bpets?\b|animal|train them/, ["pets"]],
+  [/geometry dash|platformer|jump/, ["platformer"]],
+  [/love|tester|labubu|novelty|prank/, ["fun", "novelty"]],
+  [/sandbox|build|creative|editor/, ["sandbox"]]
+];
+
 function gameTags(item) {
-  const slug = gameSlug(item.route);
-  const tags = new Set(GAME_TAGS[slug] || []);
-  item.title.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).forEach((word) => {
+  const tags = new Set();
+  (item.tags || []).forEach((tag) => tags.add(String(tag).toLowerCase()));
+  (GAME_TAGS[gameSlug(item.route)] || []).forEach((tag) => tags.add(tag));
+  const text = (item.title + " " + (item.description || "")).toLowerCase();
+  TAG_RULES.forEach(([pattern, list]) => {
+    if (pattern.test(text)) list.forEach((tag) => tags.add(tag));
+  });
+  text.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).forEach((word) => {
     if (word.length > 3 && !TAG_STOP.has(word)) tags.add(word);
   });
   return tags;
@@ -1559,6 +1603,10 @@ function buildRecommended() {
   return section;
 }
 
+function refreshRecommended() {
+  document.querySelectorAll("section.recommended").forEach((old) => old.replaceWith(buildRecommended()));
+}
+
 function makeCard(item) {
       const card = document.createElement("button");
       card.type = "button";
@@ -1594,6 +1642,7 @@ function makeCard(item) {
       card.append(copy);
 
 card.addEventListener("click", () => {
+  if (item.route) { recordPlay(item.route); refreshRecommended(); }
   if (item.action === "open-account") {
     window.openGGGSAccount();
     return;

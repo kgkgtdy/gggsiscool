@@ -279,6 +279,10 @@
     if (/\/Gmas\/GamersMod\//.test(url)) {
       html = html.split("new URL(\"StreamingAssets/aa/WebGL\", location.href)").join("new URL(\"StreamingAssets/aa/WebGL\", document.baseURI)");
       html = html.split("loader.src = 'Build/1.4.loader.js';").join("");
+      html = html.split("</body>").join("<script>document.addEventListener('keydown', function (e) {" +
+        "if (e.code !== 'Digit3' && e.code !== 'Numpad3') return;" +
+        "try { ['Player', 'Player(Clone)', 'PlayerController', 'VehicleManagement', 'Character'].forEach(function (n) { ygGameInstance.SendMessage(n, 'ToggleView'); }); } catch (err) {}" +
+        "}, true);</script></body>");
       html = html.split("document.body.appendChild(loader);").join(
         "fetch('Build/1.4.loader.js').then(function (r) { return r.text(); }).then(function (t) {" +
         "t = t.replace(/new URL\\((\\w+)\\.streamingAssetsUrl,document\\.URL\\)/g, 'new URL($1.streamingAssetsUrl,document.baseURI)');" +

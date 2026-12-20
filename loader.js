@@ -276,6 +276,16 @@
         "document.body.appendChild(script); });"
       );
     }
+    if (/\/Gmas\/GamersMod\//.test(url)) {
+      html = html.split("new URL(\"StreamingAssets/aa/WebGL\", location.href)").join("new URL(\"StreamingAssets/aa/WebGL\", document.baseURI)");
+      html = html.split("loader.src = 'Build/1.4.loader.js';").join("");
+      html = html.split("document.body.appendChild(loader);").join(
+        "fetch('Build/1.4.loader.js').then(function (r) { return r.text(); }).then(function (t) {" +
+        "t = t.replace(/new URL\\((\\w+)\\.streamingAssetsUrl,document\\.URL\\)/g, 'new URL($1.streamingAssetsUrl,document.baseURI)');" +
+        "loader.src = URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));" +
+        "document.body.appendChild(loader); });"
+      );
+    }
     // +1 Obby Tsunami Runner shows GameMonetize ads inside the game. Block requests to the ad hosts and remove
     // ad frames and scripts as they appear. Nothing in the game files is changed.
     const isObby2 = /\/Gmas\/ObbyTsunami\//.test(url);

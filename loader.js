@@ -264,6 +264,18 @@
         "document.body.appendChild(script); });"
       );
     }
+    // 69420 | Baldi Mod (Unity) also creates its loader script itself and the loader reads StreamingAssets against
+    // document.URL, which cannot be a base in a game frame. Fetch the loader, fix that address in memory (whatever
+    // the loader calls its config variable) and run it from a blob. The game files stay unchanged.
+    if (/\/Gmas\/Baldi69420\//.test(url)) {
+      html = html.split("script.src = loaderUrl;").join("");
+      html = html.split("document.body.appendChild(script);").join(
+        "fetch(loaderUrl).then(function (r) { return r.text(); }).then(function (t) {" +
+        "t = t.replace(/new URL\\((\\w+)\\.streamingAssetsUrl,document\\.URL\\)/g, 'new URL($1.streamingAssetsUrl,document.baseURI)');" +
+        "script.src = URL.createObjectURL(new Blob([t], { type: 'text/javascript' }));" +
+        "document.body.appendChild(script); });"
+      );
+    }
     // +1 Obby Tsunami Runner shows GameMonetize ads inside the game. Block requests to the ad hosts and remove
     // ad frames and scripts as they appear. Nothing in the game files is changed.
     const isObby2 = /\/Gmas\/ObbyTsunami\//.test(url);

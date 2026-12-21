@@ -165,7 +165,7 @@
     // It's All Gone (Baldi mod) is made of ES modules that import each other by relative path and through an
     // import map. Served as text/plain from raw.githubusercontent they cannot run, and as separate blob copies
     // their imports would break, so hand them to each other as blob URLs, in memory only (files stay unchanged).
-    if (/\/Gmas\/ItsAllGone\//.test(url) && /type="module"/.test(html)) {
+    if (/\/Gmas\/(ItsAllGone|PortalClicky)\//.test(url) && /type="module"/.test(html)) {
       const jsText = (n) => getText(new URL("js/" + n, url).href);
       const mk = (t) => URL.createObjectURL(new Blob([t], { type: "text/javascript" }));
       const three = mk(await jsText("three.module.min.js"));

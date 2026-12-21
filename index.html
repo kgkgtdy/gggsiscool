@@ -784,6 +784,10 @@
           Reload
         </button>
 
+        <button id="nav-fullscreen" class="quiet-button" type="button">
+          Fullscreen
+        </button>
+
         <form id="address-form">
           <input
             id="browser-address"
@@ -3936,6 +3940,17 @@ addGrid(content, landingItems);
 
     document.querySelector("#nav-reload").addEventListener("click", () => {
       renderPage(currentTab());
+    });
+
+    // Fullscreen the game in the open tab (or the whole page area when no game is open).
+    document.querySelector("#nav-fullscreen").addEventListener("click", () => {
+      const view = currentTab().view;
+      const target = view.querySelector("iframe") || view;
+      const request = target.requestFullscreen || target.webkitRequestFullscreen;
+      if (!request) return;
+      Promise.resolve(request.call(target))
+        .then(() => target.focus())
+        .catch(() => {});
     });
 
     document.querySelectorAll("[data-navigate]").forEach((button) => {

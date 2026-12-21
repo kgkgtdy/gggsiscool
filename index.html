@@ -874,6 +874,7 @@ const titles = {
   [`gggs://${gamse2}/obby-tsunami`]: "+1 Obby Tsunami Runner",
   [`gggs://${gamse2}/euro-cargo`]: "Euro Cargo Truck Simulator",
   [`gggs://${gamse2}/soundboard`]: "Soundboard",
+  [`gggs://${gamse2}/ai-chat`]: "AI Chat",
   [`gggs://${gamse2}/its-all-gone`]: "It's All Gone - Baldi Mod",
   [`gggs://${gamse2}/steezy-stunter`]: "Steezy Stunter",
   [`gggs://${gamse2}/69420-baldi-mod`]: "69420 | Baldi Mod",
@@ -1187,6 +1188,13 @@ const catalog = [
     image: GMAS_BASE + "Gmas/EuroCargo/card.png"
   },
   {
+    title: "AI Chat",
+    description: "Chat with a text AI: ask questions, get jokes, quizzes and ideas.",
+    route: `gggs://${gamse2}/ai-chat`,
+    category: gamse2,
+    image: GMAS_BASE + "Gmas/AIChat/card.png"
+  },
+  {
     title: "Soundboard",
     description: "900+ sound effects: loud, funny, memes, animals, horror and more.",
     route: `gggs://${gamse2}/soundboard`,
@@ -1498,6 +1506,7 @@ const GAME_TAGS = {
   "tunnel-rush": ["runner", "speed", "3d", "reflex"],
   "slope": ["runner", "speed", "3d", "reflex"],
   "death-run-3d": ["runner", "speed", "3d", "reflex"],
+  "ai-chat": ["ai", "chat"],
   "obby-tsunami": ["runner", "obby", "3d"],
   "subway-surfers-ny": ["runner", "endless", "arcade"],
   "chrome-dino": ["runner", "endless", "arcade"],
@@ -2421,6 +2430,40 @@ if (route === `gggs://${gamse2}/euro-cargo`) {
   }, { once: true });
 
   frame.src = GMAS_BASE + "Gmas/EuroCargo/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/ai-chat`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "AI Chat";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = GMAS_BASE + "Gmas/AIChat/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

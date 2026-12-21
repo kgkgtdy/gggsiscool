@@ -871,6 +871,7 @@ const titles = {
   [`gggs://${gamse2}/t-cubed`]: "T Cubed",
   [`gggs://${gamse2}/birthday-bash`]: "Baldi's Basics Birthday Bash",
   [`gggs://${gamse2}/classic-remastered`]: "Baldi's Basics Classic Remastered",
+  [`gggs://${gamse2}/classic-remastered-unlocked`]: "Baldi's Basics Classic Remastered (Unlocked)",
   [`gggs://${gamse2}/chrome-dino`]: "Chrome Dino",
   [`gggs://${gamse2}/death-run-3d`]: "Death Run 3D",
   [`gggs://${gamse2}/sling-drift`]: "Sling Drift",
@@ -1132,6 +1133,14 @@ const catalog = [
     route: `gggs://${gamse2}/classic-remastered`,
     category: gamse2,
     image: GMAS_BASE + "Gmas/ClassicRemastered/card.png"
+  },
+
+    {
+    title: "Baldi's Basics Classic Remastered (Unlocked)",
+    description: "Baldi's Basics Classic Remastered (web port) with Null fight and everything unlocked.",
+    route: `gggs://${gamse2}/classic-remastered-unlocked`,
+    category: gamse2,
+    image: GMAS_BASE + "Gmas/ClassicRemasteredUnlocked/card.png"
   },
 
     {
@@ -1505,6 +1514,7 @@ const GAME_TAGS = {
   "t-cubed": ["baldi", "mod", "school", "firstperson"],
   "birthday-bash": ["baldi", "mod", "school", "firstperson"],
   "classic-remastered": ["baldi", "school", "horror", "firstperson"],
+  "classic-remastered-unlocked": ["baldi", "school", "horror", "firstperson"],
   "its-all-gone": ["baldi", "mod", "school", "horror", "firstperson"],
   "minecraft-1-5-2": ["minecraft", "sandbox", "building", "3d"],
   "minecraft-pocket-edition": ["minecraft", "sandbox", "building", "3d"],
@@ -2303,6 +2313,45 @@ if (route === `gggs://${gamse2}/classic-remastered`) {
   }, { once: true });
 
   frame.src = GMAS_BASE + "Gmas/ClassicRemastered/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+
+    if (previousStyle === null) {
+      tab.view.removeAttribute("style");
+    } else {
+      tab.view.setAttribute("style", previousStyle);
+    }
+  };
+
+  return;
+}
+
+if (route === `gggs://${gamse2}/classic-remastered-unlocked`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Baldi's Basics Classic Remastered (Unlocked)";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = GMAS_BASE + "Gmas/ClassicRemasteredUnlocked/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

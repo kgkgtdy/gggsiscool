@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>GGGS | Home Of The Spiders</title>
+<title>school.html</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/jpeg" href="imgs/newtab.png">
+<link rel="icon" type="image/png" href="imgs/logo.png">
 <link rel="stylesheet" href="https://raw.githubusercontent.com/kgkgtdy/GmasGggs/main/Gmas/TemplateData/style.css">
 
 <script>
@@ -4890,11 +4890,10 @@ document.addEventListener("visibilitychange", () => {
         document.getElementById("study-intro")?.remove();
         document.getElementById("study-intro-styles")?.remove();
         if (blobUrl) URL.revokeObjectURL(blobUrl);
-        setTab("logo.png", "imgs/logo.png");
       }
 
       function begin() {
-        setTab("GGGS | Home Of The Spiders");
+        setTab("school.html", "imgs/logo.png");
         window.setTimeout(close, MAX_WAIT_MS);
         const request = new XMLHttpRequest();
         request.open("GET", new URL("school.html", document.baseURI).href);

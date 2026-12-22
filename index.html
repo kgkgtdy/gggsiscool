@@ -4837,215 +4837,67 @@ document.addEventListener("visibilitychange", () => {
       position: fixed;
       inset: 0;
       z-index: 2147483647;
-      box-sizing: border-box;
-      overflow-y: auto;
-      background: #f3f5f9;
-      color: #17243a;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    #study-intro * {
-      box-sizing: border-box;
-    }
-
-    #study-intro .study-header {
-      background: #ffffff;
-      border-bottom: 1px solid #dfe5ee;
-      padding: 24px max(24px, calc((100vw - 1040px) / 2));
-    }
-
-    #study-intro .study-brand {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
-
-    #study-intro .study-subtitle {
-      margin: 7px 0 0;
-      color: #65738a;
-      font-size: 14px;
-    }
-
-    #study-intro .study-content {
-      max-width: 1088px;
-      margin: 0 auto;
-      padding: 44px 24px;
-    }
-
-    #study-intro .study-eyebrow {
-      margin: 0 0 10px;
-      color: #4966a0;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-    }
-
-    #study-intro h1 {
-      margin: 0;
-      font-size: clamp(28px, 5vw, 40px);
-      letter-spacing: -1px;
-    }
-
-    #study-intro .study-description {
-      max-width: 620px;
-      margin: 14px 0 30px;
-      color: #65738a;
-      font-size: 16px;
-      line-height: 1.7;
-    }
-
-    #study-intro .study-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    #study-intro .study-card {
-      padding: 25px;
+      place-items: center;
       background: #ffffff;
-      border: 1px solid #dfe5ee;
-      border-radius: 16px;
-      box-shadow: 0 6px 20px rgba(23, 36, 58, 0.04);
+      color: #7a1016;
+      font: 700 18px Arial, Helvetica, sans-serif;
     }
 
-    #study-intro .study-subject {
-      display: inline-block;
-      margin-bottom: 18px;
-      padding: 6px 10px;
-      border-radius: 7px;
-      background: #edf2ff;
-      color: #365a9e;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    #study-intro h2 {
-      margin: 0 0 12px;
-      font-size: 19px;
-      line-height: 1.35;
-    }
-
-    #study-intro .study-card p {
-      margin: 0;
-      color: #65738a;
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    #study-intro .study-note {
-      margin-top: 24px;
-      padding: 20px 24px;
-      background: #e8eef9;
-      border-radius: 12px;
-      color: #354968;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    #study-intro .study-status {
-      margin: 24px 0 0;
-      color: #65738a;
-      font-size: 13px;
-    }
-
-    @media (max-width: 720px) {
-      #study-intro .study-grid {
-        grid-template-columns: 1fr;
-      }
-
-      #study-intro .study-content {
-        padding-top: 28px;
-      }
+    #study-intro iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
   </style>
 
-  <section id="study-intro" aria-label="Study portal introduction">
-    <header class="study-header">
-      <p class="study-brand">Student Learning Portal</p>
-      <p class="study-subtitle">Review notes · Practice skills · Explore topics</p>
-    </header>
-
-    <main class="study-content">
-      <p class="study-eyebrow">Independent learning</p>
-      <h1>Your daily study overview</h1>
-
-      <p class="study-description">
-        Start with a short review, choose a practice task, and write
-        down one question to explore.
-      </p>
-
-      <div class="study-grid">
-        <article class="study-card">
-          <span class="study-subject">Mathematics</span>
-          <h2>Practice and explain</h2>
-          <p>
-            Choose a problem from your class notes. Show each step,
-            check your answer, and explain your method in a sentence.
-          </p>
-        </article>
-
-        <article class="study-card">
-          <span class="study-subject">Language Arts</span>
-          <h2>Read with a purpose</h2>
-          <p>
-            Select a paragraph. Summarize its main idea, choose a
-            supporting detail, and note a question about the text.
-          </p>
-        </article>
-
-        <article class="study-card">
-          <span class="study-subject">Science</span>
-          <h2>Build an investigation</h2>
-          <p>
-            Write a question to investigate. Describe what you would
-            change, what you would measure, and what you would keep
-            the same.
-          </p>
-        </article>
-      </div>
-
-      <aside class="study-note">
-        Reflection prompt: What did you work on today, which part
-        needs another attempt, and what will you try next?
-      </aside>
-
-      <p class="study-status" role="status">
-        Opening Shortly...
-      </p>
-    </main>
+  <section id="study-intro" aria-label="GGGS School District">
+    <p role="status">GGGS School District is opening...</p>
   </section>
 
   <script>
+    // Intro page: shows school.html (the GGGS School District site) for a second, then opens GGGS.
     (function () {
-      function beginStudyIntro() {
-        window.requestAnimationFrame(function () {
-          window.requestAnimationFrame(function () {
-            window.setTimeout(function () {
-              const intro = document.getElementById("study-intro");
-              const styles = document.getElementById("study-intro-styles");
+      const SHOW_MS = 1000;      // how long the page stays up once it has loaded
+      const MAX_WAIT_MS = 8000;  // open GGGS anyway if the page is slow or fails
+      let closed = false;
+      let blobUrl = "";
 
-              if (intro) {
-                intro.remove();
-              }
+      function close() {
+        if (closed) return;
+        closed = true;
+        document.getElementById("study-intro")?.remove();
+        document.getElementById("study-intro-styles")?.remove();
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+      }
 
-              if (styles) {
-                styles.remove();
-              }
-            }, 1000);
-          });
-        });
+      function begin() {
+        window.setTimeout(close, MAX_WAIT_MS);
+        const request = new XMLHttpRequest();
+        request.open("GET", new URL("school.html", document.baseURI).href);
+        request.onerror = close;
+        request.onload = function () {
+          if (closed) return;
+          if (request.status < 200 || request.status >= 300) return close();
+          // CDNs send .html as plain text. A blob gives it the right type and keeps its #/ links working.
+          blobUrl = URL.createObjectURL(new Blob([request.responseText], { type: "text/html;charset=utf-8" }));
+          const frame = document.createElement("iframe");
+          frame.title = "GGGS School District";
+          frame.addEventListener("load", function () {
+            window.setTimeout(close, SHOW_MS);
+          }, { once: true });
+          frame.src = blobUrl;
+          document.getElementById("study-intro").append(frame);
+        };
+        request.send();
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener(
-          "DOMContentLoaded",
-          beginStudyIntro,
-          { once: true }
-        );
+        document.addEventListener("DOMContentLoaded", begin, { once: true });
       } else {
-        beginStudyIntro();
+        begin();
       }
     })();
   </script>

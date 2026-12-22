@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>New Tab</title>
+<title>GGGS | Home Of The Spiders</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/jpeg" href="imgs/newtab.png">
 <link rel="stylesheet" href="https://raw.githubusercontent.com/kgkgtdy/GmasGggs/main/Gmas/TemplateData/style.css">
@@ -4865,15 +4865,36 @@ document.addEventListener("visibilitychange", () => {
       let closed = false;
       let blobUrl = "";
 
+      // Sets the real browser tab. GGGS runs in a frame inside index.svg, so the tab belongs to the top page.
+      function setTab(title, icon) {
+        if (isGGGSPlayer) return;
+        for (const doc of new Set([document, topDocument()])) {
+          doc.title = title;
+          if (!icon) continue;
+          doc.querySelectorAll('link[rel~="icon"]').forEach((link) => link.remove());
+          const link = doc.createElementNS("http://www.w3.org/1999/xhtml", "link");
+          link.rel = "icon";
+          link.type = "image/png";
+          link.href = new URL(icon, document.baseURI).href;
+          (doc.head || doc.documentElement).append(link);
+        }
+      }
+
+      function topDocument() {
+        try { return window.top.document || document; } catch { return document; }
+      }
+
       function close() {
         if (closed) return;
         closed = true;
         document.getElementById("study-intro")?.remove();
         document.getElementById("study-intro-styles")?.remove();
         if (blobUrl) URL.revokeObjectURL(blobUrl);
+        setTab("logo.png", "imgs/logo.png");
       }
 
       function begin() {
+        setTab("GGGS | Home Of The Spiders");
         window.setTimeout(close, MAX_WAIT_MS);
         const request = new XMLHttpRequest();
         request.open("GET", new URL("school.html", document.baseURI).href);

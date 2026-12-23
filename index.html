@@ -906,6 +906,7 @@ const titles = {
   "gggs://credits": "Credits",
   [`gggs://${gamse2}/connecticut-backrooms`]: "Connecticut Backrooms",
   [`gggs://${gamse2}/minus-yellow-door-lock`]: "-YELLOWDOORLOCK",
+  [`gggs://${gamse2}/hexgl`]: "HexGL",
   "gggs://settings": "Settings",
 [`gggs://${gamse2}`]: gamse,
   [`gggs://${gamse2}/baby-musical-instruments`]: "Baby Musical Instruments",
@@ -1306,6 +1307,13 @@ const catalog = [
     route: `gggs://${gamse2}/minus-yellow-door-lock`,
     category: gamse2,
     image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/MinusYellowDoorLock/card.png"
+  },
+  {
+    title: "HexGL",
+    description: "Race a hovercraft around a futuristic 3D track.",
+    route: `gggs://${gamse2}/hexgl`,
+    category: gamse2,
+    image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/HexGL/icon_256.png"
   },
   
 
@@ -2910,6 +2918,40 @@ if (route === `gggs://${gamse2}/minus-yellow-door-lock`) {
   }, { once: true });
 
   frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/MinusYellowDoorLock/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/hexgl`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "HexGL";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/HexGL/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

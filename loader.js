@@ -331,6 +331,26 @@
       };
       html = html.split("document.body.appendChild(script);").join("(" + bootLock.toString() + ")();");
     }
+    // HexGL reads pixels from its track images, so they must load in CORS mode inside a game frame, and the url()
+    // links in its stylesheets need the real folder. Both happen in memory; the game files stay unchanged.
+    if (/\/Gmas\/HexGL\//.test(url)) {
+      const hexFix = function () {
+        var d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+        Object.defineProperty(HTMLImageElement.prototype, "src", { configurable: true, enumerable: true, get: d.get, set: function (v) {
+          if (!this.crossOrigin && !/^(data|blob):/.test(String(v))) this.crossOrigin = "anonymous";
+          d.set.call(this, v);
+        } });
+        ["css/multi.css", "css/fonts.css"].forEach(function (name) {
+          var at = new URL(name, document.baseURI).href;
+          fetch(at).then(function (r) { return r.text(); }).then(function (t) {
+            var st = document.createElement("style");
+            st.textContent = t.replace(/url\(\s*(['"]?)(?!data:)([^'")]+)\1\s*\)/g, function (m, q, u) { return 'url("' + new URL(u, at).href + '")'; });
+            document.head.appendChild(st);
+          });
+        });
+      };
+      html = html.replace(/<head[^>]*>/i, function (h) { return h + "<script>(" + hexFix.toString() + ")()<\/script>"; });
+    }
     if (/\/Gmas\/GamersMod\//.test(url)) {
       html = html.split("new URL(\"StreamingAssets/aa/WebGL\", location.href)").join("new URL(\"StreamingAssets/aa/WebGL\", document.baseURI)");
       html = html.split("loader.src = 'Build/1.4.loader.js';").join("");

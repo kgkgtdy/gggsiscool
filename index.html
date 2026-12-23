@@ -1701,6 +1701,7 @@ function makeCard(item) {
         const image = document.createElement("img");
         image.className = "card-art";
         if (item.imageText) {
+          image.style.objectFit = "fill"; // stretch the whole picture into the square, no cropping
           // The picture is stored as base64 text; the visitor's browser decodes it here.
           fetch(item.imageText)
             .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
@@ -2884,11 +2885,31 @@ if (route === `gggs://${gamse2}/canels-fnaf-2`) {
     frame.focus();
   }, { once: true });
 
-  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/CanelFNAF2/index.html";
-  tab.view.append(frame);
+  const gameUrl = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/CanelFNAF2/index.html";
+  const play = () => { frame.src = gameUrl; tab.view.append(frame); };
+
+  // School hours (Monday to Friday, 7:30 AM to 4:00 PM on this device's clock) need the code.
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const school = now.getDay() >= 1 && now.getDay() <= 5 && minutes >= 7 * 60 + 30 && minutes < 16 * 60;
+  let gate = null;
+  if (!school) {
+    play();
+  } else {
+    gate = document.createElement("form");
+    gate.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;color:#fff;text-align:center;padding:24px";
+    gate.innerHTML = '<h2 style="margin:0">Locked during school hours</h2><p style="margin:0">Type the code to play.</p><input type="password" aria-label="Code" autocomplete="off" style="font-size:18px;padding:8px 12px;border-radius:8px;border:0"><button type="submit" style="font-size:16px;padding:8px 22px;border-radius:8px;border:0;cursor:pointer">Play</button><p role="alert" style="margin:0;color:#f66;min-height:1.2em"></p>';
+    gate.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (gate.querySelector("input").value === "PlayCF") { gate.remove(); play(); }
+      else gate.querySelector("[role=alert]").textContent = "Wrong code.";
+    });
+    tab.view.append(gate);
+  }
 
   tab.cleanup = () => {
     frame.remove();
+    if (gate) gate.remove();
     if (previousStyle === null) tab.view.removeAttribute("style");
     else tab.view.setAttribute("style", previousStyle);
   };

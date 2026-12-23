@@ -890,6 +890,7 @@ const titles = {
   [`gggs://${gamse2}/baldis-web-based-basics`]: "Baldi's Basics Classic | 1.4.3",
   [`gggs://${gamse2}/the-rook-baldi-mod`]: "THE ROOK!!! | Baldi Mod",
   [`gggs://${gamse2}/gamers-mod`]: "Gamer's Mod",
+  [`gggs://${gamse2}/canels-fnaf-2`]: "Canel's FNAF 2",
   [`gggs://${gamse2}/the-portal-missed-my-clicky-baldi-mod`]: "THE PORTAL MISSED MY CLICKY | Baldi Mod",
   [`gggs://${gamse2}/verity-always-wins-baldi-mod`]: "Verity Always Wins | Baldi Mod",
   [`gggs://${gamse2}/duck-life-4`]: "Duck Life 4",
@@ -1274,6 +1275,13 @@ const catalog = [
     route: `gggs://${gamse2}/classic-remastered-unlocked`,
     category: gamse2,
     image: GMAS_BASE + "Gmas/ClassicRemasteredUnlocked/card.png"
+  },
+  {
+    title: "Canel's FNAF 2",
+    description: "Canel is the mimic and you are the guard. Survive until 6 AM.",
+    route: `gggs://${gamse2}/canels-fnaf-2`,
+    category: gamse2,
+    imageText: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/CanelFNAF2/canel_art/thumbnail_base64.txt"
   },
   
 
@@ -1689,10 +1697,18 @@ function makeCard(item) {
       card.className = "library-card";
       card.dataset.search = item.title.toLowerCase();
 
-      if (item.image) {
+      if (item.image || item.imageText) {
         const image = document.createElement("img");
         image.className = "card-art";
-        image.src = item.image;
+        if (item.imageText) {
+          // The picture is stored as base64 text; the visitor's browser decodes it here.
+          fetch(item.imageText)
+            .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+            .then((text) => { image.src = text.trim(); })
+            .catch(() => {});
+        } else {
+          image.src = item.image;
+        }
         image.alt = item.title;
         image.loading = "lazy";
         card.append(image);
@@ -2835,6 +2851,40 @@ if (route === `gggs://${gamse2}/gamers-mod`) {
   }, { once: true });
 
   frame.src = GMAS_BASE + "Gmas/GamersMod/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/canels-fnaf-2`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Canel's FNAF 2";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/CanelFNAF2/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

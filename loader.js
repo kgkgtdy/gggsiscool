@@ -2,6 +2,7 @@
 (async () => {
   const REPO = "kgkgtdy/gggsiscool";
   const GMAS = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs/main/";
+  const GMAS2 = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/"; // second games repo
   // Use the same version (branch or commit) that this loader was opened from.
   const own = document.currentScript && document.currentScript.src;
   const BASE = window.GGGS_BASE || (own ? new URL("./", own).href : "https://cdn.jsdelivr.net/gh/" + REPO + "@main/");
@@ -430,7 +431,7 @@
         getPage(BASE + "index.html")
           .then((html) => { this.srcdoc = "<script>window.GGGS_PLAYER=true<\/script>" + html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
-      } else if ((url.startsWith(BASE) || url.startsWith(GMAS)) && /\.html($|[?#])/i.test(url)) {
+      } else if ((url.startsWith(BASE) || url.startsWith(GMAS) || url.startsWith(GMAS2)) && /\.html($|[?#])/i.test(url)) {
         if (!/\/Gmas\/OldestView\//.test(url)) lock(this);
         getPage(url)
           .then((html) => { this.srcdoc = html; })

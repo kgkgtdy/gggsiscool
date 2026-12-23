@@ -904,6 +904,7 @@ const titles = {
   [`gggs://${gamse2}/geometry-dash`]: "Geometry Dash",
   "gggs://landing": "Home",
   "gggs://credits": "Credits",
+  "gggs://settings": "Settings",
 [`gggs://${gamse2}`]: gamse,
   [`gggs://${gamse2}/baby-musical-instruments`]: "Baby Musical Instruments",
   "gggs://apps": "Apps",
@@ -918,6 +919,12 @@ const titles = {
   "gggs://apps/mateo": "Who Was Mateo O Algo?"
 };
 
+
+// Hidden games only appear when "Show hidden games" is on in Settings.
+function showHidden() {
+  try { return localStorage.getItem("gggs-show-hidden") === "1"; } catch (e) { return !!window.gggsShowHidden; }
+}
+function isListed(item) { return !item.hidden || showHidden(); }
 
 const catalog = [
   {
@@ -1281,6 +1288,7 @@ const catalog = [
     description: "Canel is the mimic and you are the guard. Survive until 6 AM.",
     route: `gggs://${gamse2}/canels-fnaf-2`,
     category: gamse2,
+    hidden: true,
     imageText: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/CanelFNAF2/canel_art/thumbnail_base64.txt"
   },
   
@@ -1640,7 +1648,7 @@ function gameTags(item) {
 
 function recommendedGames() {
   const played = readPlayed();
-  const games = catalog.filter((item) => item.category === gamse2);
+  const games = catalog.filter((item) => item.category === gamse2 && isListed(item));
   const weights = {};
   games.forEach((item) => {
     const entry = played[gameSlug(item.route)];
@@ -2862,6 +2870,30 @@ if (route === `gggs://${gamse2}/gamers-mod`) {
   return;
 }
 
+if (route === "gggs://settings") {
+  const content = pageHeader("Settings", "Make it yours.", "Saved in this browser.");
+  const label = document.createElement("label");
+  label.style.cssText = "display:flex;align-items:center;gap:12px;font-size:18px;cursor:pointer";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.setAttribute("role", "switch");
+  box.style.cssText = "width:22px;height:22px";
+  box.checked = showHidden();
+  box.addEventListener("change", () => {
+    window.gggsShowHidden = box.checked;
+    try { localStorage.setItem("gggs-show-hidden", box.checked ? "1" : "0"); } catch (e) {}
+  });
+  label.append(box, "Show hidden games");
+  content.append(label);
+  tab.view.append(content);
+  return;
+}
+
+if (route === `gggs://${gamse2}/canels-fnaf-2` && !showHidden()) {
+  tab.view.append(pageHeader("Hidden game", "This one is hidden.", "Turn on Show hidden games in Settings (gggs://settings)."));
+  return;
+}
+
 if (route === `gggs://${gamse2}/canels-fnaf-2`) {
   const previousStyle = tab.view.getAttribute("style");
 
@@ -3903,7 +3935,7 @@ if (route === "gggs://music") {
 }
 
 if (route === "gggs://landing") {
-        const gameCount = catalog.filter((item) => item.category === gamse2).length;
+        const gameCount = catalog.filter((item) => item.category === gamse2 && isListed(item)).length;
         const content = pageHeader(
           "Goo Goo Gaga Santa",
           "V2 is here.",
@@ -3972,6 +4004,14 @@ if (!landingItems.some(item => item.action === "open-profiles")) {
   });
 }
 
+landingItems.push({
+  title: "Settings",
+  description: "Change what GGGS shows.",
+  route: "gggs://settings",
+  artLabel: "Settings",
+  artClass: "focus-art"
+});
+
 addGrid(content, landingItems);
 
         const landingVideo = document.createElement("video");
@@ -4014,7 +4054,7 @@ addGrid(content, landingItems);
         const grid = addGrid(
   content,
   catalog.filter((item) => {
-    return item.category === (gms ? gamse2 : "apps");
+    return item.category === (gms ? gamse2 : "apps") && isListed(item);
   })
 );
 

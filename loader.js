@@ -315,6 +315,22 @@
       };
       html = html.split("document.body.appendChild(script);").join("(" + boot.toString() + ")();");
     }
+    // -YELLOWDOORLOCK is a Brotli Unity build. Use the unpacked copies next to the original files, and give the loader a
+    // usable base for StreamingAssets inside the game frame. All of this happens in memory.
+    if (/\/Gmas\/MinusYellowDoorLock\//.test(url)) {
+      html = html.split('.data.br"').join('.data"').split('.wasm.br"').join('.wasm"').split('.framework.js.br"').join('.framework.js"');
+      html = html.split("script.src = loaderUrl;").join("");
+      const bootLock = function () {
+        var js = function (x) { return URL.createObjectURL(new Blob([x], { type: "text/javascript" })); };
+        var text = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.text(); }); };
+        Promise.all([text(loaderUrl), text(config.frameworkUrl)]).then(function (t) {
+          config.frameworkUrl = js(t[1]);
+          script.src = js(t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)"));
+          document.body.appendChild(script);
+        }).catch(function (e) { alert("Could not load the game: " + e.message); });
+      };
+      html = html.split("document.body.appendChild(script);").join("(" + bootLock.toString() + ")();");
+    }
     if (/\/Gmas\/GamersMod\//.test(url)) {
       html = html.split("new URL(\"StreamingAssets/aa/WebGL\", location.href)").join("new URL(\"StreamingAssets/aa/WebGL\", document.baseURI)");
       html = html.split("loader.src = 'Build/1.4.loader.js';").join("");

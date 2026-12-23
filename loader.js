@@ -277,19 +277,43 @@
         "document.body.appendChild(script); });"
       );
     }
-    // Connecticut Backrooms is a Brotli Unity build, and raw.githubusercontent cannot say that its files are compressed,
-    // so use the unpacked copies that sit next to them. The loader also reads StreamingAssets against document.URL,
-    // which cannot be a base in a game frame. All of this happens in memory; the uploaded files stay unchanged.
+    // Connecticut Backrooms is a Brotli Unity build, and raw.githubusercontent cannot say that its files are compressed.
+    // Use the unpacked wasm and framework copies next to them. The data is over GitHub's 100 MB file limit when
+    // unpacked, so it is kept as three gzip pieces that are joined and unpacked here. The loader also reads
+    // StreamingAssets against document.URL, which cannot be a base in a game frame. All of this happens in memory.
     if (/\/Gmas\/ConnecticutBackrooms\//.test(url)) {
-      html = html.split('.data.br"').join('.data"').split('.wasm.br"').join('.wasm"').split('.framework.js.br"').join('.framework.js"');
+      html = html.split('.wasm.br"').join('.wasm"').split('.framework.js.br"').join('.framework.js"');
       html = html.split("script.src = loaderUrl;").join("");
-      html = html.split("document.body.appendChild(script);").join(
-        "Promise.all([loaderUrl, config.frameworkUrl].map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); }); })).then(function (t) {" +
-        "var js = function (x) { return URL.createObjectURL(new Blob([x], { type: 'text/javascript' })); };" +
-        "config.frameworkUrl = js(t[1]);" +
-        "script.src = js(t[0].replace(/new URL\\((\\w+)\\.streamingAssetsUrl,document\\.URL\\)/g, 'new URL($1.streamingAssetsUrl,document.baseURI)'));" +
-        "document.body.appendChild(script); }).catch(function (e) { alert(e.message); });"
-      );
+      const boot = function () {
+        var note = document.createElement("div");
+        note.style.cssText = "position:fixed;left:0;right:0;top:12px;text-align:center;font:600 16px system-ui,sans-serif;color:#222;z-index:9999";
+        document.body.appendChild(note);
+        var got = 0;
+        var need = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r; }); };
+        var part = function (i) {
+          return need(buildUrl + "/Connecticut Backrooms.data.gz.part" + i).then(function (r) {
+            var rd = r.body.getReader(), chunks = [];
+            return rd.read().then(function step(x) {
+              if (x.done) return new Blob(chunks);
+              chunks.push(x.value); got += x.value.length;
+              note.textContent = "Downloading game... " + Math.round(got / 1048576) + " / 89 MB";
+              return rd.read().then(step);
+            });
+          });
+        };
+        var js = function (x) { return URL.createObjectURL(new Blob([x], { type: "text/javascript" })); };
+        Promise.all([need(loaderUrl).then(function (r) { return r.text(); }), need(config.frameworkUrl).then(function (r) { return r.text(); }), part(0), part(1), part(2)]).then(function (t) {
+          note.textContent = "Unpacking...";
+          return new Response(new Blob([t[2], t[3], t[4]]).stream().pipeThrough(new DecompressionStream("gzip"))).blob().then(function (data) {
+            config.dataUrl = URL.createObjectURL(data);
+            config.frameworkUrl = js(t[1]);
+            script.src = js(t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)"));
+            note.remove();
+            document.body.appendChild(script);
+          });
+        }).catch(function (e) { note.textContent = "Could not load the game: " + e.message; });
+      };
+      html = html.split("document.body.appendChild(script);").join("(" + boot.toString() + ")();");
     }
     if (/\/Gmas\/GamersMod\//.test(url)) {
       html = html.split("new URL(\"StreamingAssets/aa/WebGL\", location.href)").join("new URL(\"StreamingAssets/aa/WebGL\", document.baseURI)");

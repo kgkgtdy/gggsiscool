@@ -33,7 +33,7 @@
   ] };
 
   var PROFILES = {
-    GModRealistic: GMOD, GamersMod: GMOD,
+    GModRealistic: GMOD, GamersMod: GMOD, Molcity: GMOD,
     Baldi69420: BALDI, BaldiWeb: BALDI, BirthdayBash: BALDI, ClassicRemastered: BALDI, ClassicRemasteredUnlocked: BALDI,
     Build: BALDI, MinusB: BALDI, TheRook: BALDI, T3: BALDI, ConnecticutBackrooms: BALDI, MinusYellowDoorLock: BALDI,
     "67Plus1Minus1": BALDI, "67Plus1Minus1Realistic": BALDI,

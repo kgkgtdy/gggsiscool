@@ -180,12 +180,12 @@
         .replace('<script type="module" src="js/game.js"></script>', '<script type="module" src="' + mk(game) + '"></script>');
     }
     html = await fixStatic(html, url);
-    if (/\/Gmas\/(GamersMod|GModRealistic)\//.test(url)) {
+    if (/\/Gmas\/(GamersMod|GModRealistic|Molcity)\//.test(url)) {
       let controls = false;
       try { controls = localStorage.getItem("gggs-mobile-controls") === "1"; } catch (e) {}
       if (controls) html = html.split("const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);").join("const mobile = false;");
     }
-    if (/\/Gmas\/GModRealistic\//.test(url)) {
+    if (/\/Gmas\/(GModRealistic|Molcity)\//.test(url)) {
       html = html.split("companyName: 'DefaultCompany',").join("companyName: 'DefaultCompany', devicePixelRatio: matchMedia('(pointer: coarse)').matches ? 1 : window.devicePixelRatio,");
     }
     const isOV = /\/Gmas\/OldestView\//.test(url);
@@ -530,12 +530,14 @@
         const OSOCO_REF = "dd41f66f9f5db2677d2d93dbf6aa3231f49a39df";
         // 67+1-1 is pinned the same way. Change N67_REF after updating it.
         const N67_REF = "1d036d1046acf57bcad4a71cbc182ec307b76db9";
+        const MOLCITY_REF = "4a8a1118dd6087db38cd8f3198f2b2fc98e93c05";
         const GMODR_REF = "fde49d2a166351411ea6be0ee82aa448e2713f55";
         const IAGR_REF = "81e0b533163c8bbeee8cbb568d3737a4324150a8";
         const N67R_REF = "1ea8f9f9a5462f31e8fe45221c4a3c5119f3e0df";
         const PORTALGUN_REF = "149243e575d8e221a14b349cea38769dae24c134";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
+          .replace("/GmasGggs/main/Gmas/Molcity/", "/GmasGggs/" + MOLCITY_REF + "/Gmas/Molcity/")
           .replace("/GmasGggs/main/Gmas/GModRealistic/", "/GmasGggs/" + GMODR_REF + "/Gmas/GModRealistic/")
           .replace("/GmasGggs/main/Gmas/ItsAllGoneRealistic/", "/GmasGggs/" + IAGR_REF + "/Gmas/ItsAllGoneRealistic/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1Realistic/", "/GmasGggs2/" + N67R_REF + "/Gmas/67Plus1Minus1Realistic/")

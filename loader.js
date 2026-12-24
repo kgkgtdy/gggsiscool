@@ -519,7 +519,7 @@
         const OSOCO_REF = "dd41f66f9f5db2677d2d93dbf6aa3231f49a39df";
         // 67+1-1 is pinned the same way. Change N67_REF after updating it.
         const N67_REF = "1d036d1046acf57bcad4a71cbc182ec307b76db9";
-        const GMODR_REF = "36479564c3e5138b2998dd2f552994e3f37567e9";
+        const GMODR_REF = "fde49d2a166351411ea6be0ee82aa448e2713f55";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
           .replace("/GmasGggs/main/Gmas/GModRealistic/", "/GmasGggs/" + GMODR_REF + "/Gmas/GModRealistic/"))

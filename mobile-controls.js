@@ -200,7 +200,8 @@
     }
 
     var cluster = doc.createElement("div");
-    cluster.style.cssText = "position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:8px;width:184px;max-width:46vw";
+    cluster.dataset.cluster = "1";
+    cluster.style.cssText = "position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:8px;width:184px";
     profile.buttons.forEach(function (b) {
       var el = doc.createElement("div");
       el.textContent = b.label;
@@ -221,6 +222,20 @@
       cluster.appendChild(el);
     });
     pad.appendChild(cluster);
+
+    var scaled = [];
+    function grow(el, origin) {
+      el.style.transformOrigin = origin;
+      scaled.push(el);
+    }
+    function fit() {
+      var portrait = window.matchMedia("(orientation: portrait)").matches;
+      var real = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+      var k = window.matchMedia("(pointer: coarse)").matches ? Math.max(1, Math.min(2.4, window.innerWidth / real)) : 1;
+      scaled.forEach(function (el) { el.style.transform = "scale(" + k + ")"; });
+      var slide = root.querySelector("[data-look]");
+      if (slide) slide.style.top = "17%", slide.style.left = "8px";
+    }
 
     function releaseAll() {
       Object.keys(held).forEach(function (c) { if (held[c]) sendKey(c, false); });
@@ -257,6 +272,8 @@
       ["touchstart", "touchmove", "touchend", "pointerdown", "pointermove", "pointerup", "mousedown", "mouseup", "click"].forEach(function (n) {
         bar.addEventListener(n, function (e) { e.stopPropagation(); });
       });
+      bar.dataset.look = "1";
+      grow(bar, "left top");
       bar.append("LOOK", slider, readout);
       pad.appendChild(bar);
     }
@@ -266,6 +283,12 @@
       obj.addEventListener(name, fn, opts);
       off.push(function () { obj.removeEventListener(name, fn, opts); });
     }
+
+    if (profile.stick) grow(base, "left bottom");
+    grow(cluster, "right bottom");
+    grow(hide, "left top");
+    fit();
+    on(win, "resize", fit);
 
     if (profile.look) {
       var looks = new Map();

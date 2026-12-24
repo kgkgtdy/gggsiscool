@@ -328,6 +328,7 @@
           script.src = js(t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)"));
           // 67+1-1: Unity must not keep its files in the browser cache.
           if (/67Plus1Minus1|BaldiPortalGun/.test(document.baseURI)) config.cacheControl = function () { return "no-store"; };
+          if (/BaldiPortalGun/.test(document.baseURI) && matchMedia("(pointer: coarse)").matches) config.devicePixelRatio = 1;
           document.body.appendChild(script);
         }).catch(function (e) { alert("Could not load the game: " + e.message); });
       };

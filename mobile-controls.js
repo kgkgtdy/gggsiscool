@@ -117,11 +117,10 @@
       target().dispatchEvent(ev);
     }
 
-    var cached = null, pendingX = 0, pendingY = 0, queued = false;
+    var cached = null, pendingX = 0, pendingY = 0;
     var sens = sensitivity();
 
     function flushLook() {
-      queued = false;
       var dx = Math.trunc(pendingX), dy = Math.trunc(pendingY);
       pendingX -= dx;
       pendingY -= dy;
@@ -315,7 +314,7 @@
             looking = true;
             pendingX += (t.clientX - p.x) * sens;
             pendingY += (t.clientY - p.y) * sens;
-            if (!queued) { queued = true; win.requestAnimationFrame(flushLook); }
+            flushLook();
           }
           p.x = t.clientX;
           p.y = t.clientY;

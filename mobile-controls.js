@@ -258,6 +258,12 @@
     if (profile.look) {
       var looks = new Map();
       var opts = { capture: true, passive: true };
+      var single = function (e) {
+        if (!root.contains(e.target) && e.target.tagName === "CANVAS" && e.cancelable) e.preventDefault();
+      };
+      var active = { capture: true, passive: false };
+      on(doc, "touchstart", single, active);
+      on(doc, "touchend", single, active);
       on(doc, "touchstart", function (e) {
         Array.from(e.changedTouches).forEach(function (t) {
           if (!root.contains(t.target)) looks.set(t.identifier, { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, restX: 0, restY: 0, dragging: false });

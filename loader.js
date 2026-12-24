@@ -331,6 +331,12 @@
       };
       html = html.split("document.body.appendChild(script);").join("(" + bootLock.toString() + ")();");
     }
+    // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
+    if (/\/Gmas\/67Plus1Minus1\//.test(url)) {
+      html = html.replace("</head>", "<style>html,body{width:100%;height:100%;overflow:hidden;background:#000}" +
+        "#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}" +
+        "#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>");
+    }
     // HexGL reads pixels from its track images, so they must load in CORS mode inside a game frame, and the url()
     // links in its stylesheets need the real folder. Both happen in memory; the game files stay unchanged.
     if (/\/Gmas\/HexGL\//.test(url)) {

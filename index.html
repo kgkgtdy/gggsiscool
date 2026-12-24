@@ -907,6 +907,7 @@ const titles = {
   [`gggs://${gamse2}/connecticut-backrooms`]: "Connecticut Backrooms",
   [`gggs://${gamse2}/minus-yellow-door-lock`]: "-YELLOWDOORLOCK",
   [`gggs://${gamse2}/hexgl`]: "HexGL",
+  [`gggs://${gamse2}/osoco-xmas`]: "OSOCO Xmas",
   [`gggs://${gamse2}/67-plus-1-minus-1`]: "67+1-1",
   "gggs://settings": "Settings",
 [`gggs://${gamse2}`]: gamse,
@@ -1322,6 +1323,13 @@ const catalog = [
     route: `gggs://${gamse2}/67-plus-1-minus-1`,
     category: gamse2,
     image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/67Plus1Minus1/card.png"
+  },
+  {
+    title: "OSOCO Xmas",
+    description: "A snowy Christmas platformer. A and D to move, W to jump.",
+    route: `gggs://${gamse2}/osoco-xmas`,
+    category: gamse2,
+    image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/OSOCOXmas/images/game-cover.jpg"
   },
   
 
@@ -2994,6 +3002,40 @@ if (route === `gggs://${gamse2}/67-plus-1-minus-1`) {
   }, { once: true });
 
   frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/67Plus1Minus1/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/osoco-xmas`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "OSOCO Xmas";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/OSOCOXmas/game_en.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

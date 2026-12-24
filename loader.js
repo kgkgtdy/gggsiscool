@@ -514,7 +514,7 @@
       } else if ((url.startsWith(BASE) || url.startsWith(GMAS) || url.startsWith(GMAS2)) && /\.html($|[?#])/i.test(url)) {
         if (!/\/Gmas\/OldestView\//.test(url)) lock(this);
         // OSOCO Xmas is pinned to one commit, so a browser cache cannot serve an older copy. Change OSOCO_REF after updating it.
-        const OSOCO_REF = "d6821e1b5896f1141dedbb8bf6f1415a532a4302";
+        const OSOCO_REF = "9d11b5d70b5a4e5b54586fcc1070c39f101e546b";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/"))
           .then((html) => { this.srcdoc = html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });

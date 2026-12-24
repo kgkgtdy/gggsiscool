@@ -3263,6 +3263,16 @@ if (route === "gggs://settings") {
   });
   label.append(box, "Show hidden games");
   content.append(label);
+  const mobileLabel = document.createElement("label");
+  mobileLabel.style.cssText = "display:flex;align-items:center;gap:12px;font-size:18px;cursor:pointer;margin-top:16px";
+  const mobileBox = document.createElement("input");
+  mobileBox.type = "checkbox";
+  mobileBox.setAttribute("role", "switch");
+  mobileBox.style.cssText = "width:22px;height:22px";
+  try { mobileBox.checked = localStorage.getItem("gggs-mobile-controls") === "1"; } catch (e) { mobileBox.checked = !!window.gggsMobileControls; }
+  mobileBox.addEventListener("change", () => { if (window.gggsMobile) window.gggsMobile.set(mobileBox.checked); });
+  mobileLabel.append(mobileBox, "Mobile Controls (work in progress)");
+  content.append(mobileLabel);
   tab.view.append(content);
   return;
 }
@@ -5317,6 +5327,7 @@ document.addEventListener("visibilitychange", () => {
 })();
 </script>
 <script src="backend/community-ui.js"></script>
+<script src="mobile-controls.js"></script>
 </body>
 
   <style id="study-intro-styles">

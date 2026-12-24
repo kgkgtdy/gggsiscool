@@ -514,6 +514,8 @@
           .then((html) => { this.srcdoc = "<script>window.GGGS_PLAYER=true<\/script>" + html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
       } else if ((url.startsWith(BASE) || url.startsWith(GMAS) || url.startsWith(GMAS2)) && /\.html($|[?#])/i.test(url)) {
+        const game = url.match(/\/Gmas\/([^\/]+)\//);
+        if (game) this.dataset.gggsGame = game[1];
         if (!/\/Gmas\/OldestView\//.test(url)) lock(this);
         // OSOCO Xmas is pinned to one commit, so a browser cache cannot serve an older copy. Change OSOCO_REF after updating it.
         const OSOCO_REF = "dd41f66f9f5db2677d2d93dbf6aa3231f49a39df";

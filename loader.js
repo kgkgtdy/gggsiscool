@@ -317,7 +317,7 @@
     }
     // -YELLOWDOORLOCK is a Brotli Unity build. Use the unpacked copies next to the original files, and give the loader a
     // usable base for StreamingAssets inside the game frame. All of this happens in memory.
-    if (/\/Gmas\/(MinusYellowDoorLock|67Plus1Minus1)\//.test(url)) {
+    if (/\/Gmas\/(MinusYellowDoorLock|67Plus1Minus1|BaldiPortalGun)\//.test(url)) {
       html = html.split('.data.br"').join('.data"').split('.wasm.br"').join('.wasm"').split('.framework.js.br"').join('.framework.js"');
       html = html.split("script.src = loaderUrl;").join("");
       const bootLock = function () {
@@ -327,14 +327,14 @@
           config.frameworkUrl = js(t[1]);
           script.src = js(t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)"));
           // 67+1-1: Unity must not keep its files in the browser cache.
-          if (/67Plus1Minus1/.test(document.baseURI)) config.cacheControl = function () { return "no-store"; };
+          if (/67Plus1Minus1|BaldiPortalGun/.test(document.baseURI)) config.cacheControl = function () { return "no-store"; };
           document.body.appendChild(script);
         }).catch(function (e) { alert("Could not load the game: " + e.message); });
       };
       html = html.split("document.body.appendChild(script);").join("(" + bootLock.toString() + ")();");
     }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
-    if (/\/Gmas\/67Plus1Minus1\//.test(url)) {
+    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun)\//.test(url)) {
       html = html.replace("</head>", "<style>html,body{width:100%;height:100%;overflow:hidden;background:#000}" +
         "#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}" +
         "#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>");
@@ -522,11 +522,13 @@
         const GMODR_REF = "fde49d2a166351411ea6be0ee82aa448e2713f55";
         const IAGR_REF = "81e0b533163c8bbeee8cbb568d3737a4324150a8";
         const N67R_REF = "1ea8f9f9a5462f31e8fe45221c4a3c5119f3e0df";
+        const PORTALGUN_REF = "149243e575d8e221a14b349cea38769dae24c134";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
           .replace("/GmasGggs/main/Gmas/GModRealistic/", "/GmasGggs/" + GMODR_REF + "/Gmas/GModRealistic/")
           .replace("/GmasGggs/main/Gmas/ItsAllGoneRealistic/", "/GmasGggs/" + IAGR_REF + "/Gmas/ItsAllGoneRealistic/")
-          .replace("/GmasGggs2/main/Gmas/67Plus1Minus1Realistic/", "/GmasGggs2/" + N67R_REF + "/Gmas/67Plus1Minus1Realistic/"))
+          .replace("/GmasGggs2/main/Gmas/67Plus1Minus1Realistic/", "/GmasGggs2/" + N67R_REF + "/Gmas/67Plus1Minus1Realistic/")
+          .replace("/GmasGggs2/main/Gmas/BaldiPortalGun/", "/GmasGggs2/" + PORTALGUN_REF + "/Gmas/BaldiPortalGun/"))
           .then((html) => { this.srcdoc = html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
       } else {

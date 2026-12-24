@@ -912,6 +912,7 @@ const titles = {
   [`gggs://${gamse2}/gmod-realistic`]: "GMod Realistic",
   [`gggs://${gamse2}/its-all-gone-realistic`]: "It's All Gone Realistic",
   [`gggs://${gamse2}/67-plus-1-minus-1-realistic`]: "67+1-1 Realistic",
+  [`gggs://${gamse2}/baldi-portal-gun`]: "Baldi but he has a Portal Gun",
   "gggs://settings": "Settings",
 [`gggs://${gamse2}`]: gamse,
   [`gggs://${gamse2}/baby-musical-instruments`]: "Baby Musical Instruments",
@@ -1354,6 +1355,13 @@ const catalog = [
     route: `gggs://${gamse2}/67-plus-1-minus-1-realistic`,
     category: gamse2,
     image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/1ea8f9f9a5462f31e8fe45221c4a3c5119f3e0df/Gmas/67Plus1Minus1Realistic/card.png"
+  },
+  {
+    title: "Baldi's Basics but he has a Portal Gun | Baldi Mod",
+    description: "Baldi's Basics, but there is a portal gun.",
+    route: `gggs://${gamse2}/baldi-portal-gun`,
+    category: gamse2,
+    image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/149243e575d8e221a14b349cea38769dae24c134/Gmas/BaldiPortalGun/card.png"
   },
   
 
@@ -3196,6 +3204,40 @@ if (route === `gggs://${gamse2}/67-plus-1-minus-1-realistic`) {
   }, { once: true });
 
   frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/67Plus1Minus1Realistic/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/baldi-portal-gun`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Baldi's Basics but he has a Portal Gun";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/BaldiPortalGun/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

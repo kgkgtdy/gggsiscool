@@ -12,7 +12,7 @@
     KeyW: ["w", 87], KeyA: ["a", 65], KeyS: ["s", 83], KeyD: ["d", 68], KeyE: ["e", 69], KeyQ: ["q", 81], KeyC: ["c", 67],
     ArrowUp: ["ArrowUp", 38], ArrowDown: ["ArrowDown", 40], ArrowLeft: ["ArrowLeft", 37], ArrowRight: ["ArrowRight", 39],
     Space: [" ", 32], ShiftLeft: ["Shift", 16], Escape: ["Escape", 27], Enter: ["Enter", 13],
-    Digit1: ["1", 49], Digit2: ["2", 50], Digit3: ["3", 51]
+    KeyR: ["r", 82], KeyV: ["v", 86], Digit1: ["1", 49], Digit2: ["2", 50], Digit3: ["3", 51]
   };
 
   var WASD = { up: "KeyW", left: "KeyA", down: "KeyS", right: "KeyD" };
@@ -20,13 +20,20 @@
 
   function key(label, code, toggle) { return { label: label, code: code, toggle: !!toggle }; }
   function mouse(label, button) { return { label: label, mouse: button }; }
+  function wheel(label, delta) { return { label: label, wheel: delta }; }
 
   var BALDI = { look: true, stick: WASD, buttons: [
     mouse("USE", 0), mouse("ITEM", 2), key("RUN", "ShiftLeft", true), key("BACK", "Space"),
     key("1", "Digit1"), key("2", "Digit2"), key("3", "Digit3"), key("II", "Escape")
   ] };
 
+  var GMOD = { look: true, stick: WASD, buttons: [
+    mouse("FIRE", 0), mouse("ALT", 2), key("JUMP", "Space"), key("RUN", "ShiftLeft", true), key("USE", "KeyE"), key("SPAWN", "KeyQ"),
+    key("R", "KeyR"), key("NOCLIP", "KeyV"), wheel("\u25B2", -120), wheel("\u25BC", 120), key("II", "Escape")
+  ] };
+
   var PROFILES = {
+    GModRealistic: GMOD, GamersMod: GMOD,
     Baldi69420: BALDI, BaldiWeb: BALDI, BirthdayBash: BALDI, ClassicRemastered: BALDI, ClassicRemasteredUnlocked: BALDI,
     Build: BALDI, MinusB: BALDI, TheRook: BALDI, T3: BALDI, ConnecticutBackrooms: BALDI, MinusYellowDoorLock: BALDI,
     "67Plus1Minus1": BALDI, "67Plus1Minus1Realistic": BALDI,
@@ -49,8 +56,8 @@
   };
 
   var HAS = ("2048 PopcatClassic SubwaySurfersNY TombOfTheMask ItsAllGone ItsAllGoneRealistic PortalClicky SteezyStunter " +
-    "OldestView HexGL MCPocketEdition GD FlappyBird ChromeDino SlingDrift BasketRandom EndlessTruck DeathRun3D GamersMod " +
-    "GModRealistic LabubuRidesACart ObbyTsunami bam DriveMad LoveTester Soundboard AIChat BabyMusical BloonsTD5 " +
+    "OldestView HexGL MCPocketEdition GD FlappyBird ChromeDino SlingDrift BasketRandom EndlessTruck DeathRun3D " +
+    "LabubuRidesACart ObbyTsunami bam DriveMad LoveTester Soundboard AIChat BabyMusical BloonsTD5 " +
     "infinite-craft CanelFNAF2 VerityAlwaysWins").split(" ");
 
   function enabled() {
@@ -200,10 +207,16 @@
       el.style.cssText = "width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.55);box-sizing:border-box";
       var paint = function (on) { el.style.background = on ? "rgba(255,255,255,.45)" : "rgba(0,0,0,.45)"; };
       press(el, function () {
+        if (b.wheel) {
+          paint(true);
+          target().dispatchEvent(new win.WheelEvent("wheel", { bubbles: true, cancelable: true, composed: true, deltaY: b.wheel }));
+          return;
+        }
         if (b.mouse !== undefined) { paint(true); sendMouse("mousedown", b.mouse); return; }
         if (b.toggle) { var on = !held[b.code]; sendKey(b.code, on); paint(on); return; }
         paint(true); sendKey(b.code, true);
       }, null, function () {
+        if (b.wheel) { paint(false); return; }
         if (b.mouse !== undefined) {
           paint(false); sendMouse("mouseup", b.mouse);
           if (b.mouse === 0) sendMouse("click", 0);

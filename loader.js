@@ -180,6 +180,14 @@
         .replace('<script type="module" src="js/game.js"></script>', '<script type="module" src="' + mk(game) + '"></script>');
     }
     html = await fixStatic(html, url);
+    if (/\/Gmas\/(GamersMod|GModRealistic)\//.test(url)) {
+      let controls = false;
+      try { controls = localStorage.getItem("gggs-mobile-controls") === "1"; } catch (e) {}
+      if (controls) html = html.split("const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);").join("const mobile = false;");
+    }
+    if (/\/Gmas\/GModRealistic\//.test(url)) {
+      html = html.split("companyName: 'DefaultCompany',").join("companyName: 'DefaultCompany', devicePixelRatio: matchMedia('(pointer: coarse)').matches ? 1 : window.devicePixelRatio,");
+    }
     const isOV = /\/Gmas\/OldestView\//.test(url);
     // Ultra Rewrite X reads its options from the page address (?skip=1&hide=1...). A game frame has no
     // address of its own, so hand it that same text instead, in memory only (the files stay unchanged).

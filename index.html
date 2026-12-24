@@ -910,6 +910,7 @@ const titles = {
   [`gggs://${gamse2}/osoco-xmas`]: "OSOCO Xmas",
   [`gggs://${gamse2}/67-plus-1-minus-1`]: "67+1-1",
   [`gggs://${gamse2}/gmod-realistic`]: "GMod Realistic",
+  [`gggs://${gamse2}/its-all-gone-realistic`]: "It's All Gone Realistic",
   "gggs://settings": "Settings",
 [`gggs://${gamse2}`]: gamse,
   [`gggs://${gamse2}/baby-musical-instruments`]: "Baby Musical Instruments",
@@ -1338,6 +1339,13 @@ const catalog = [
     route: `gggs://${gamse2}/gmod-realistic`,
     category: gamse2,
     image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs/fde49d2a166351411ea6be0ee82aa448e2713f55/Gmas/GModRealistic/card.png"
+  },
+  {
+    title: "It's All Gone Realistic",
+    description: "It's All Gone with a real sunset, shadows, wet roads and reflections, always on.",
+    route: `gggs://${gamse2}/its-all-gone-realistic`,
+    category: gamse2,
+    image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs/81e0b533163c8bbeee8cbb568d3737a4324150a8/Gmas/ItsAllGoneRealistic/card.png"
   },
   
 
@@ -3112,6 +3120,40 @@ if (route === `gggs://${gamse2}/gmod-realistic`) {
   }, { once: true });
 
   frame.src = GMAS_BASE + "Gmas/GModRealistic/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/its-all-gone-realistic`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "It's All Gone Realistic";
+  frame.allow = "fullscreen";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = GMAS_BASE + "Gmas/ItsAllGoneRealistic/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

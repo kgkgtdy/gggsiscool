@@ -166,7 +166,7 @@
     // It's All Gone (Baldi mod) is made of ES modules that import each other by relative path and through an
     // import map. Served as text/plain from raw.githubusercontent they cannot run, and as separate blob copies
     // their imports would break, so hand them to each other as blob URLs, in memory only (files stay unchanged).
-    if (/\/Gmas\/(ItsAllGone|PortalClicky)\//.test(url) && /type="module"/.test(html)) {
+    if (/\/Gmas\/(ItsAllGone|ItsAllGoneRealistic|PortalClicky)\//.test(url) && /type="module"/.test(html)) {
       const jsText = (n) => getText(new URL("js/" + n, url).href);
       const mk = (t) => URL.createObjectURL(new Blob([t], { type: "text/javascript" }));
       const three = mk(await jsText("three.module.min.js"));
@@ -520,9 +520,11 @@
         // 67+1-1 is pinned the same way. Change N67_REF after updating it.
         const N67_REF = "1d036d1046acf57bcad4a71cbc182ec307b76db9";
         const GMODR_REF = "fde49d2a166351411ea6be0ee82aa448e2713f55";
+        const IAGR_REF = "81e0b533163c8bbeee8cbb568d3737a4324150a8";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
-          .replace("/GmasGggs/main/Gmas/GModRealistic/", "/GmasGggs/" + GMODR_REF + "/Gmas/GModRealistic/"))
+          .replace("/GmasGggs/main/Gmas/GModRealistic/", "/GmasGggs/" + GMODR_REF + "/Gmas/GModRealistic/")
+          .replace("/GmasGggs/main/Gmas/ItsAllGoneRealistic/", "/GmasGggs/" + IAGR_REF + "/Gmas/ItsAllGoneRealistic/"))
           .then((html) => { this.srcdoc = html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
       } else {

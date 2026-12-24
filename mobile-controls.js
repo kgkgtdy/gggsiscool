@@ -31,7 +31,7 @@
     Build: BALDI, MinusB: BALDI, TheRook: BALDI, T3: BALDI, ConnecticutBackrooms: BALDI, MinusYellowDoorLock: BALDI,
     "67Plus1Minus1": BALDI, "67Plus1Minus1Realistic": BALDI,
     BaldiPortalGun: { look: true, stick: WASD, buttons: [
-      mouse("BLUE", 0), mouse("ORANGE", 2), key("E", "KeyE"), key("RUN", "ShiftLeft", true), key("JUMP", "Space"), key("II", "Escape")
+      mouse("BLUE", 0), mouse("ORANGE", 2), key("E", "KeyE"), key("Q", "KeyQ"), key("RUN", "ShiftLeft", true), key("JUMP", "Space"), key("II", "Escape")
     ] },
     "MC1.5.2": { look: true, stick: WASD, buttons: [
       mouse("HIT", 0), mouse("PLACE", 2), key("JUMP", "Space"), key("SNEAK", "ShiftLeft", true), key("INV", "KeyE"), key("DROP", "KeyQ"), key("II", "Escape")
@@ -99,7 +99,6 @@
   }
 
   function build(frame, win, doc, profile) {
-    var mouseLook = frame.dataset.gggsGame === "MC1.5.2";
     var held = {}, off = [], shown = true;
 
     function target() {
@@ -120,13 +119,6 @@
 
     var cached = null, pendingX = 0, pendingY = 0;
     var sens = sensitivity();
-
-    function flushLook() {
-      var dx = Math.trunc(pendingX), dy = Math.trunc(pendingY);
-      pendingX -= dx;
-      pendingY -= dy;
-      if (dx || dy) sendMouse("mousemove", 0, dx, dy);
-    }
 
     function sendMouse(type, button, dx, dy) {
       if (!cached || !cached.isConnected) cached = target();
@@ -291,76 +283,71 @@
     on(win, "resize", fit);
 
     if (profile.look) {
-      var opts = { capture: true, passive: true };
-      var single = function (e) {
-        if (!root.contains(e.target) && e.target.tagName === "CANVAS" && e.cancelable) e.preventDefault();
-      };
-      var active = { capture: true, passive: false };
-      on(doc, "touchstart", single, active);
-      on(doc, "touchend", single, active);
+      var opts = { capture: true, passive: false };
       var looks = new Map();
+      var cursor = null;
 
-      var relay = function (e, type, moved) {
-        var make = function (m) {
-          return new win.Touch({
-            identifier: m.t.identifier, target: m.t.target, clientX: m.p.ox, clientY: m.p.oy,
-            pageX: m.p.ox + win.scrollX, pageY: m.p.oy + win.scrollY, screenX: m.p.ox, screenY: m.p.oy
-          });
-        };
-        try {
-          var changed = moved.map(make);
-          var rest = type === "touchmove" ? changed : [];
-          var ev = new win.TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: rest, targetTouches: rest, changedTouches: changed });
-          e.stopImmediatePropagation();
-          moved[0].t.target.dispatchEvent(ev);
-          return true;
-        } catch (err) {
-          return false;
-        }
+      var mine = function (e) { return !root.contains(e.target) && e.target.tagName === "CANVAS"; };
+      var block = function (e) {
+        if (e.cancelable) e.preventDefault();
+        e.stopImmediatePropagation();
+      };
+      var point = function (type, x, y, dx, dy, down) {
+        if (!cached || !cached.isConnected) cached = target();
+        cached.dispatchEvent(new win.MouseEvent(type, {
+          bubbles: true, cancelable: true, composed: true, view: win, clientX: x, clientY: y, screenX: x, screenY: y,
+          button: 0, buttons: down ? 1 : 0, movementX: dx, movementY: dy
+        }));
       };
 
       on(doc, "touchstart", function (e) {
-        if (!e.isTrusted) return;
+        if (!mine(e)) return;
+        block(e);
         Array.from(e.changedTouches).forEach(function (t) {
-          if (!root.contains(t.target)) looks.set(t.identifier, { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, ox: t.clientX, oy: t.clientY, dragging: false });
+          looks.set(t.identifier, { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, at: Date.now(), dragging: false });
         });
       }, opts);
 
-      var follow = function (e) {
-        if (!e.isTrusted) return;
-        var moved = [];
+      on(doc, "touchmove", function (e) {
+        if (!mine(e)) return;
+        block(e);
         Array.from(e.changedTouches).forEach(function (t) {
           var p = looks.get(t.identifier);
           if (!p) return;
-          if (!p.dragging && Math.hypot(t.clientX - p.sx, t.clientY - p.sy) > 6) p.dragging = true;
-          var dx = t.clientX - p.x, dy = t.clientY - p.y;
+          if (!p.dragging && Math.hypot(t.clientX - p.sx, t.clientY - p.sy) > 8) p.dragging = true;
+          if (!p.dragging || !shown) return;
+          if (!cursor) cursor = { x: p.x, y: p.y };
+          pendingX += (t.clientX - p.x) * sens;
+          pendingY += (t.clientY - p.y) * sens;
           p.x = t.clientX;
           p.y = t.clientY;
-          if (!p.dragging || !shown) return;
-          p.ox += dx * sens;
-          p.oy += dy * sens;
-          if (mouseLook) {
-            pendingX += dx * sens;
-            pendingY += dy * sens;
-            flushLook();
-          } else {
-            moved.push({ t: t, p: p });
-          }
+          var dx = Math.trunc(pendingX), dy = Math.trunc(pendingY);
+          if (!dx && !dy) return;
+          pendingX -= dx;
+          pendingY -= dy;
+          cursor.x += dx;
+          cursor.y += dy;
+          point("mousemove", cursor.x, cursor.y, dx, dy, false);
         });
-        if (moved.length) relay(e, "touchmove", moved);
-      };
-      on(doc, "touchmove", follow, opts);
+      }, opts);
 
       var drop = function (e) {
-        if (!e.isTrusted) return;
-        var ended = [];
+        if (!mine(e)) return;
+        block(e);
         Array.from(e.changedTouches).forEach(function (t) {
           var p = looks.get(t.identifier);
           if (!p) return;
-          if (p.dragging && !mouseLook) ended.push({ t: t, p: p });
           looks.delete(t.identifier);
+          if (e.type !== "touchend" || p.dragging || Date.now() - p.at > 400) return;
+          var x = t.clientX, y = t.clientY;
+          cursor = { x: x, y: y };
+          point("mousemove", x, y, 0, 0, false);
+          point("mousedown", x, y, 0, 0, true);
+          setTimeout(function () {
+            point("mouseup", x, y, 0, 0, false);
+            point("click", x, y, 0, 0, false);
+          }, 90);
         });
-        if (ended.length) relay(e, e.type, ended);
       };
       on(doc, "touchend", drop, opts);
       on(doc, "touchcancel", drop, opts);

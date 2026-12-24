@@ -317,7 +317,7 @@
     }
     // -YELLOWDOORLOCK is a Brotli Unity build. Use the unpacked copies next to the original files, and give the loader a
     // usable base for StreamingAssets inside the game frame. All of this happens in memory.
-    if (/\/Gmas\/MinusYellowDoorLock\//.test(url)) {
+    if (/\/Gmas\/(MinusYellowDoorLock|67Plus1Minus1)\//.test(url)) {
       html = html.split('.data.br"').join('.data"').split('.wasm.br"').join('.wasm"').split('.framework.js.br"').join('.framework.js"');
       html = html.split("script.src = loaderUrl;").join("");
       const bootLock = function () {

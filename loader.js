@@ -519,8 +519,11 @@
         const OSOCO_REF = "dd41f66f9f5db2677d2d93dbf6aa3231f49a39df";
         // 67+1-1 is pinned the same way. Change N67_REF after updating it.
         const N67_REF = "1d036d1046acf57bcad4a71cbc182ec307b76db9";
+        // GMod Realistic is pinned the same way. Change GMODR_REF after updating it.
+        const GMODR_REF = "c1ccfc56aa31efff1179807d99090c45f283ec26";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
-          .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/"))
+          .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
+          .replace("/GmasGggs/main/Gmas/GModRealistic/", "/GmasGggs/" + GMODR_REF + "/Gmas/GModRealistic/"))
           .then((html) => { this.srcdoc = html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
       } else {

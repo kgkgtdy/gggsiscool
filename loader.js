@@ -326,6 +326,8 @@
         Promise.all([text(loaderUrl), text(config.frameworkUrl)]).then(function (t) {
           config.frameworkUrl = js(t[1]);
           script.src = js(t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)"));
+          // 67+1-1: Unity must not keep its files in the browser cache.
+          if (/67Plus1Minus1/.test(document.baseURI)) config.cacheControl = function () { return "no-store"; };
           document.body.appendChild(script);
         }).catch(function (e) { alert("Could not load the game: " + e.message); });
       };
@@ -515,7 +517,10 @@
         if (!/\/Gmas\/OldestView\//.test(url)) lock(this);
         // OSOCO Xmas is pinned to one commit, so a browser cache cannot serve an older copy. Change OSOCO_REF after updating it.
         const OSOCO_REF = "dd41f66f9f5db2677d2d93dbf6aa3231f49a39df";
-        getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/"))
+        // 67+1-1 is pinned the same way. Change N67_REF after updating it.
+        const N67_REF = "1d036d1046acf57bcad4a71cbc182ec307b76db9";
+        getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
+          .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/"))
           .then((html) => { this.srcdoc = html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
       } else {

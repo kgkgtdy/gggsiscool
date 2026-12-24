@@ -99,6 +99,7 @@
   }
 
   function build(frame, win, doc, profile) {
+    var mouseLook = frame.dataset.gggsGame === "MC1.5.2";
     var held = {}, off = [], shown = true;
 
     function target() {
@@ -257,7 +258,7 @@
       var slider = doc.createElement("input");
       slider.type = "range";
       slider.min = "0.05";
-      slider.max = "2";
+      slider.max = "3";
       slider.step = "0.05";
       slider.value = String(sensitivity());
       slider.style.cssText = "width:120px;margin:0";
@@ -290,7 +291,6 @@
     on(win, "resize", fit);
 
     if (profile.look) {
-      var looks = new Map();
       var opts = { capture: true, passive: true };
       var single = function (e) {
         if (!root.contains(e.target) && e.target.tagName === "CANVAS" && e.cancelable) e.preventDefault();
@@ -298,30 +298,70 @@
       var active = { capture: true, passive: false };
       on(doc, "touchstart", single, active);
       on(doc, "touchend", single, active);
+      var looks = new Map();
+
+      var relay = function (e, type, moved) {
+        var make = function (m) {
+          return new win.Touch({
+            identifier: m.t.identifier, target: m.t.target, clientX: m.p.ox, clientY: m.p.oy,
+            pageX: m.p.ox + win.scrollX, pageY: m.p.oy + win.scrollY, screenX: m.p.ox, screenY: m.p.oy
+          });
+        };
+        try {
+          var changed = moved.map(make);
+          var rest = type === "touchmove" ? changed : [];
+          var ev = new win.TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: rest, targetTouches: rest, changedTouches: changed });
+          e.stopImmediatePropagation();
+          moved[0].t.target.dispatchEvent(ev);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      };
+
       on(doc, "touchstart", function (e) {
+        if (!e.isTrusted) return;
         Array.from(e.changedTouches).forEach(function (t) {
-          if (!root.contains(t.target)) looks.set(t.identifier, { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, dragging: false });
+          if (!root.contains(t.target)) looks.set(t.identifier, { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, ox: t.clientX, oy: t.clientY, dragging: false });
         });
       }, opts);
-      on(doc, "touchmove", function (e) {
-        if (!shown) return;
-        var looking = false;
+
+      var follow = function (e) {
+        if (!e.isTrusted) return;
+        var moved = [];
         Array.from(e.changedTouches).forEach(function (t) {
           var p = looks.get(t.identifier);
           if (!p) return;
           if (!p.dragging && Math.hypot(t.clientX - p.sx, t.clientY - p.sy) > 6) p.dragging = true;
-          if (p.dragging) {
-            looking = true;
-            pendingX += (t.clientX - p.x) * sens;
-            pendingY += (t.clientY - p.y) * sens;
-            flushLook();
-          }
+          var dx = t.clientX - p.x, dy = t.clientY - p.y;
           p.x = t.clientX;
           p.y = t.clientY;
+          if (!p.dragging || !shown) return;
+          p.ox += dx * sens;
+          p.oy += dy * sens;
+          if (mouseLook) {
+            pendingX += dx * sens;
+            pendingY += dy * sens;
+            flushLook();
+          } else {
+            moved.push({ t: t, p: p });
+          }
         });
-        if (looking) e.stopPropagation();
-      }, opts);
-      var drop = function (e) { Array.from(e.changedTouches).forEach(function (t) { looks.delete(t.identifier); }); };
+        if (moved.length) relay(e, "touchmove", moved);
+      };
+      on(doc, "touchmove", follow, opts);
+
+      var drop = function (e) {
+        if (!e.isTrusted) return;
+        var ended = [];
+        Array.from(e.changedTouches).forEach(function (t) {
+          var p = looks.get(t.identifier);
+          if (!p) return;
+          if (p.dragging && !mouseLook) ended.push({ t: t, p: p });
+          looks.delete(t.identifier);
+        });
+        if (ended.length) relay(e, e.type, ended);
+      };
       on(doc, "touchend", drop, opts);
       on(doc, "touchcancel", drop, opts);
     }

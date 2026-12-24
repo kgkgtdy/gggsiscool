@@ -117,9 +117,21 @@
       target().dispatchEvent(ev);
     }
 
+    var cached = null, pendingX = 0, pendingY = 0, queued = false;
+    var sens = sensitivity();
+
+    function flushLook() {
+      queued = false;
+      var dx = Math.trunc(pendingX), dy = Math.trunc(pendingY);
+      pendingX -= dx;
+      pendingY -= dy;
+      if (dx || dy) sendMouse("mousemove", 0, dx, dy);
+    }
+
     function sendMouse(type, button, dx, dy) {
-      var t = target();
-      var r = t.getBoundingClientRect ? t.getBoundingClientRect() : { left: 0, top: 0, width: win.innerWidth, height: win.innerHeight };
+      if (!cached || !cached.isConnected) cached = target();
+      var t = cached;
+      var r = type !== "mousemove" && t.getBoundingClientRect ? t.getBoundingClientRect() : { left: 0, top: 0, width: win.innerWidth, height: win.innerHeight };
       var x = r.left + r.width / 2, y = r.top + r.height / 2;
       t.dispatchEvent(new win.MouseEvent(type, {
         bubbles: true, cancelable: true, composed: true, view: win, clientX: x, clientY: y, screenX: x, screenY: y,
@@ -238,7 +250,7 @@
       var readout = doc.createElement("span");
       readout.textContent = Number(slider.value).toFixed(2);
       slider.addEventListener("input", function () {
-        window.gggsMobileLook = Number(slider.value);
+        sens = window.gggsMobileLook = Number(slider.value);
         try { localStorage.setItem(SENS_KEY, slider.value); } catch (e) {}
         readout.textContent = Number(slider.value).toFixed(2);
       });
@@ -266,7 +278,7 @@
       on(doc, "touchend", single, active);
       on(doc, "touchstart", function (e) {
         Array.from(e.changedTouches).forEach(function (t) {
-          if (!root.contains(t.target)) looks.set(t.identifier, { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, restX: 0, restY: 0, dragging: false });
+          if (!root.contains(t.target)) looks.set(t.identifier, { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, dragging: false });
         });
       }, opts);
       on(doc, "touchmove", function (e) {
@@ -278,13 +290,9 @@
           if (!p.dragging && Math.hypot(t.clientX - p.sx, t.clientY - p.sy) > 6) p.dragging = true;
           if (p.dragging) {
             looking = true;
-            var sens = sensitivity();
-            p.restX += (t.clientX - p.x) * sens;
-            p.restY += (t.clientY - p.y) * sens;
-            var dx = Math.trunc(p.restX), dy = Math.trunc(p.restY);
-            p.restX -= dx;
-            p.restY -= dy;
-            if (dx || dy) sendMouse("mousemove", 0, dx, dy);
+            pendingX += (t.clientX - p.x) * sens;
+            pendingY += (t.clientY - p.y) * sens;
+            if (!queued) { queued = true; win.requestAnimationFrame(flushLook); }
           }
           p.x = t.clientX;
           p.y = t.clientY;

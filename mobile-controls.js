@@ -1,5 +1,12 @@
 (function () {
   var KEY = "gggs-mobile-controls";
+  var SENS_KEY = "gggs-mobile-look";
+
+  function sensitivity() {
+    var v = window.gggsMobileLook;
+    try { v = parseFloat(localStorage.getItem(SENS_KEY)) || v; } catch (e) {}
+    return v || 0.5;
+  }
 
   var CODES = {
     KeyW: ["w", 87], KeyA: ["a", 65], KeyS: ["s", 83], KeyD: ["d", 68], KeyE: ["e", 69], KeyQ: ["q", 81], KeyC: ["c", 67],
@@ -217,6 +224,30 @@
       hide.style.opacity = shown ? "1" : ".45";
     }, null, function () {});
     root.appendChild(hide);
+
+    if (profile.look) {
+      var bar = doc.createElement("div");
+      bar.style.cssText = "position:absolute;left:52px;top:8px;height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:12px;pointer-events:auto";
+      var slider = doc.createElement("input");
+      slider.type = "range";
+      slider.min = "0.05";
+      slider.max = "2";
+      slider.step = "0.05";
+      slider.value = String(sensitivity());
+      slider.style.cssText = "width:120px;margin:0";
+      var readout = doc.createElement("span");
+      readout.textContent = Number(slider.value).toFixed(2);
+      slider.addEventListener("input", function () {
+        window.gggsMobileLook = Number(slider.value);
+        try { localStorage.setItem(SENS_KEY, slider.value); } catch (e) {}
+        readout.textContent = Number(slider.value).toFixed(2);
+      });
+      ["touchstart", "touchmove", "touchend", "pointerdown", "pointermove", "pointerup", "mousedown", "mouseup", "click"].forEach(function (n) {
+        bar.addEventListener(n, function (e) { e.stopPropagation(); });
+      });
+      bar.append("LOOK", slider, readout);
+      pad.appendChild(bar);
+    }
     doc.body.appendChild(root);
 
     function on(obj, name, fn, opts) {
@@ -229,17 +260,30 @@
       var opts = { capture: true, passive: true };
       on(doc, "touchstart", function (e) {
         Array.from(e.changedTouches).forEach(function (t) {
-          if (!root.contains(t.target)) looks.set(t.identifier, [t.clientX, t.clientY]);
+          if (!root.contains(t.target)) looks.set(t.identifier, { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, restX: 0, restY: 0, dragging: false });
         });
       }, opts);
       on(doc, "touchmove", function (e) {
         if (!shown) return;
+        var looking = false;
         Array.from(e.changedTouches).forEach(function (t) {
           var p = looks.get(t.identifier);
           if (!p) return;
-          sendMouse("mousemove", 0, Math.round((t.clientX - p[0]) * 1.6), Math.round((t.clientY - p[1]) * 1.6));
-          looks.set(t.identifier, [t.clientX, t.clientY]);
+          if (!p.dragging && Math.hypot(t.clientX - p.sx, t.clientY - p.sy) > 6) p.dragging = true;
+          if (p.dragging) {
+            looking = true;
+            var sens = sensitivity();
+            p.restX += (t.clientX - p.x) * sens;
+            p.restY += (t.clientY - p.y) * sens;
+            var dx = Math.trunc(p.restX), dy = Math.trunc(p.restY);
+            p.restX -= dx;
+            p.restY -= dy;
+            if (dx || dy) sendMouse("mousemove", 0, dx, dy);
+          }
+          p.x = t.clientX;
+          p.y = t.clientY;
         });
+        if (looking) e.stopPropagation();
       }, opts);
       var drop = function (e) { Array.from(e.changedTouches).forEach(function (t) { looks.delete(t.identifier); }); };
       on(doc, "touchend", drop, opts);

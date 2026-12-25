@@ -342,8 +342,33 @@
       };
       html = html.split("document.body.appendChild(script);").join("(" + bootLock.toString() + ")();");
     }
+    if (/\/Gmas\/DreamThreshold\//.test(url)) {
+      html = html.split("script.src = loaderUrl;").join("");
+      const bootDream = function () {
+        var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r; }); };
+        var unzip = function (u, type) {
+          return get(u).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); })
+            .then(function (b) { return URL.createObjectURL(new Blob([b], { type: type })); });
+        };
+        Promise.all([
+          get(loaderUrl).then(function (r) { return r.text(); }),
+          unzip(config.dataUrl, "application/octet-stream"),
+          unzip(config.frameworkUrl, "text/javascript"),
+          unzip(config.codeUrl, "application/wasm")
+        ]).then(function (t) {
+          config.dataUrl = t[1];
+          config.frameworkUrl = t[2];
+          config.codeUrl = t[3];
+          config.cacheControl = function () { return "no-store"; };
+          if (matchMedia("(pointer: coarse)").matches) config.devicePixelRatio = 1;
+          script.src = URL.createObjectURL(new Blob([t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)")], { type: "text/javascript" }));
+          document.body.appendChild(script);
+        }).catch(function (e) { alert("Could not load the game: " + e.message); });
+      };
+      html = html.split("document.body.appendChild(script);").join("(" + bootDream.toString() + ")();");
+    }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
-    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun)\//.test(url)) {
+    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold)\//.test(url)) {
       html = html.replace("</head>", "<style>html,body{width:100%;height:100%;overflow:hidden;background:#000}" +
         "#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}" +
         "#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>");
@@ -530,6 +555,7 @@
         const OSOCO_REF = "dd41f66f9f5db2677d2d93dbf6aa3231f49a39df";
         // 67+1-1 is pinned the same way. Change N67_REF after updating it.
         const N67_REF = "1d036d1046acf57bcad4a71cbc182ec307b76db9";
+        const DREAM_REF = "2648668db015f9de136d908129d2cbb7dccda203";
         const MOLCITY_REF = "4a8a1118dd6087db38cd8f3198f2b2fc98e93c05";
         const GMODR_REF = "fde49d2a166351411ea6be0ee82aa448e2713f55";
         const IAGR_REF = "81e0b533163c8bbeee8cbb568d3737a4324150a8";
@@ -537,6 +563,7 @@
         const PORTALGUN_REF = "149243e575d8e221a14b349cea38769dae24c134";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
+          .replace("/GmasGggs2/main/Gmas/DreamThreshold/", "/GmasGggs2/" + DREAM_REF + "/Gmas/DreamThreshold/")
           .replace("/GmasGggs/main/Gmas/Molcity/", "/GmasGggs/" + MOLCITY_REF + "/Gmas/Molcity/")
           .replace("/GmasGggs/main/Gmas/GModRealistic/", "/GmasGggs/" + GMODR_REF + "/Gmas/GModRealistic/")
           .replace("/GmasGggs/main/Gmas/ItsAllGoneRealistic/", "/GmasGggs/" + IAGR_REF + "/Gmas/ItsAllGoneRealistic/")

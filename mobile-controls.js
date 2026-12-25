@@ -12,7 +12,7 @@
     KeyW: ["w", 87], KeyA: ["a", 65], KeyS: ["s", 83], KeyD: ["d", 68], KeyE: ["e", 69], KeyQ: ["q", 81], KeyC: ["c", 67],
     ArrowUp: ["ArrowUp", 38], ArrowDown: ["ArrowDown", 40], ArrowLeft: ["ArrowLeft", 37], ArrowRight: ["ArrowRight", 39],
     Space: [" ", 32], ShiftLeft: ["Shift", 16], Escape: ["Escape", 27], Enter: ["Enter", 13],
-    KeyR: ["r", 82], KeyV: ["v", 86], Digit1: ["1", 49], Digit2: ["2", 50], Digit3: ["3", 51]
+    KeyR: ["r", 82], KeyV: ["v", 86], Digit1: ["1", 49], Digit2: ["2", 50], Digit3: ["3", 51], Digit4: ["4", 52], KeyN: ["n", 78]
   };
 
   var WASD = { up: "KeyW", left: "KeyA", down: "KeyS", right: "KeyD" };
@@ -32,7 +32,13 @@
     key("R", "KeyR"), key("NOCLIP", "KeyV"), wheel("\u25B2", -120), wheel("\u25BC", 120), key("II", "Escape")
   ] };
 
+  var DREAM = { look: true, stick: WASD, buttons: [
+    key("USE", "KeyE"), key("JUMP", "Space"), key("RUN", "ShiftLeft", true), key("NEW", "KeyN"),
+    key("1", "Digit1"), key("2", "Digit2"), key("3", "Digit3"), key("4", "Digit4"), key("II", "Escape")
+  ] };
+
   var PROFILES = {
+    DreamThreshold: DREAM,
     GModRealistic: GMOD, GamersMod: GMOD, Molcity: GMOD,
     Baldi69420: BALDI, BaldiWeb: BALDI, BirthdayBash: BALDI, ClassicRemastered: BALDI, ClassicRemasteredUnlocked: BALDI,
     Build: BALDI, MinusB: BALDI, TheRook: BALDI, T3: BALDI, ConnecticutBackrooms: BALDI, MinusYellowDoorLock: BALDI,

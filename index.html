@@ -4324,13 +4324,6 @@ if (route === "gggs://gifs") {
   grid.className = "gc-grid";
   const overlays = [];
   const closeView = () => { while (overlays.length) overlays.pop().remove(); };
-  const gcToast = () => {
-    const t = document.createElement("div");
-    t.className = "gc-toast";
-    t.textContent = "Link copied";
-    document.body.append(t);
-    setTimeout(() => t.remove(), 1400);
-  };
   const gcWatch = new WeakMap();
   const gcIO = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
@@ -4412,15 +4405,7 @@ if (route === "gggs://gifs") {
         setTimeout(() => { a.remove(); URL.revokeObjectURL(obj); }, 4000);
       }).catch(fallback);
     });
-    const cp = document.createElement("button");
-    cp.className = "gc-btn";
-    cp.type = "button";
-    cp.textContent = "Copy link";
-    cp.addEventListener("click", () => {
-      const url = new URL(gcPath(it.file), document.baseURI).href;
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(gcToast, gcToast); else gcToast();
-    });
-    btns.append(dl, cp);
+    btns.append(dl);
     meta.append(nm, info, btns);
     el.append(pic, meta);
     return el;

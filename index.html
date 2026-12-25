@@ -4288,7 +4288,7 @@ if (route === "gggs://gifs") {
       ".gc-name{font-weight:700;font-size:16px;margin:0 0 3px}" +
       ".gc-info{color:#9aa6d6;font-size:13px;margin:0 0 12px}" +
       ".gc-btns{display:flex;gap:8px}" +
-      ".gc-btn{flex:1;text-align:center;text-decoration:none;cursor:pointer;border:1px solid #2a3562;background:#1b2444;color:#e9edff;border-radius:10px;padding:10px 8px;font:inherit;font-size:14px}" +
+      ".gc-btn{flex:1;text-align:center;cursor:pointer;border:1px solid #2a3562;background:#1b2444;color:#e9edff;border-radius:10px;padding:10px 8px;font:inherit;font-size:14px}" +
       ".gc-btn.main{background:#b6ff3c;color:#10200a;border-color:#b6ff3c;font-weight:700}" +
       ".gc-view{position:fixed;inset:0;background:rgba(4,6,14,.93);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999;cursor:zoom-out}" +
       ".gc-view img{max-width:100%;max-height:100%;border-radius:12px}" +
@@ -4334,9 +4334,8 @@ if (route === "gggs://gifs") {
   const gcCard = (it) => {
     const el = document.createElement("div");
     el.className = "gc-card";
-    const pic = document.createElement("a");
+    const pic = document.createElement("div");
     pic.className = "gc-pic";
-    pic.href = gcPath(it.file);
     const img = document.createElement("img");
     img.loading = "lazy";
     img.src = gcThumb(it.file);
@@ -4372,8 +4371,7 @@ if (route === "gggs://gifs") {
       gcWatch.set(pic, (v) => { visible = v; update(); });
       gcIO.observe(pic);
     } else {
-      pic.target = "_blank";
-      pic.rel = "noopener";
+      pic.style.cursor = "default";
     }
     const meta = document.createElement("div");
     meta.className = "gc-meta";
@@ -4385,25 +4383,24 @@ if (route === "gggs://gifs") {
     info.textContent = it.file.split(".").pop().toUpperCase() + " file";
     const btns = document.createElement("div");
     btns.className = "gc-btns";
-    const dl = document.createElement("a");
+    const dl = document.createElement("button");
+    dl.type = "button";
     dl.className = "gc-btn main";
     dl.textContent = "Download";
-    dl.href = gcPath(it.file);
-    dl.setAttribute("download", it.file);
-    dl.addEventListener("click", (e) => {
-      e.preventDefault();
+    dl.addEventListener("click", () => {
       const url = new URL(gcPath(it.file), document.baseURI).href;
-      const fallback = () => { window.open(url, "_blank", "noopener"); };
+      dl.textContent = "Saving...";
       fetch(url).then((r) => { if (!r.ok) throw new Error("bad"); return r.blob(); }).then((blob) => {
         const obj = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = obj;
-        a.download = it.file;
+        a.setAttribute("href", obj);
+        a.setAttribute("download", it.file);
         a.style.display = "none";
         document.body.append(a);
         a.click();
         setTimeout(() => { a.remove(); URL.revokeObjectURL(obj); }, 4000);
-      }).catch(fallback);
+        dl.textContent = "Download";
+      }).catch(() => { dl.textContent = "Try again"; });
     });
     btns.append(dl);
     meta.append(nm, info, btns);

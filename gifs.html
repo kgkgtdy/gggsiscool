@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GGGS GIF Catalog</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #141b33;
+    --panel-2: #1b2444;
+    --line: #2a3562;
+    --text: #e9edff;
+    --muted: #9aa6d6;
+    --accent: #b6ff3c;
+    --accent-ink: #10200a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: "Trebuchet MS", "Lucida Sans Unicode", "Verdana", sans-serif;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 10% -10%, #1d2a66 0%, transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, #3a1d66 0%, transparent 55%),
+      var(--bg);
+  }
+  header { max-width: 1200px; margin: 0 auto; padding: 36px 20px 8px; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: 0.5px; }
+  h1 span { color: var(--accent); }
+  .sub { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+  .bar { max-width: 1200px; margin: 18px auto 0; padding: 0 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .bar input {
+    flex: 1 1 220px; min-width: 0; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    border-radius: 12px; padding: 12px 14px; font: inherit; outline: none;
+  }
+  .bar input:focus { border-color: var(--accent); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+    padding: 9px 15px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .count { color: var(--muted); font-size: 14px; margin-left: auto; }
+  main { max-width: 1200px; margin: 0 auto; padding: 18px 20px 60px; }
+  .grid { column-width: 260px; column-gap: 16px; }
+  .card {
+    break-inside: avoid; margin: 0 0 16px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; overflow: hidden; display: block;
+  }
+  .card .pic { background: #070a16; cursor: zoom-in; display: block; width: 100%; position: relative; }
+  .play { position: absolute; right: 10px; bottom: 10px; background: rgba(7,10,22,0.78); color: var(--text); font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  .card img { display: block; width: 100%; height: auto; }
+  .meta { padding: 12px 14px 14px; }
+  .name { font-weight: 700; font-size: 16px; margin: 0 0 3px; }
+  .info { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .btns { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; text-align: center; text-decoration: none; cursor: pointer; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text); border-radius: 10px; padding: 10px 8px; font: inherit; font-size: 14px;
+  }
+  .btn.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .btn:active { transform: translateY(1px); }
+  .empty { display: none; text-align: center; color: var(--muted); padding: 60px 0; }
+  #view {
+    position: fixed; inset: 0; background: rgba(4, 6, 14, 0.92); display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 10; cursor: zoom-out;
+  }
+  #view.on { display: flex; }
+  #view img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink);
+    padding: 10px 16px; border-radius: 999px; font-weight: 700; display: none; z-index: 20;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>GGGS <span>GIF Catalog</span></h1>
+  <p class="sub">Tap a picture to see it big. Download any of them with one tap.</p>
+</header>
+<div class="bar">
+  <input id="q" type="search" placeholder="Search the catalog" autocomplete="off">
+  <div class="chips" id="chips"></div>
+  <span class="count" id="count"></span>
+</div>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">Nothing matches that search.</div>
+</main>
+<div id="view"><img alt=""></div>
+<div id="toast">Link copied</div>
+<script>
+(function () {
+  var items = [
+    { file: "who-is-this-kid.gif", name: "Who is this kid", tags: ["gif", "reaction"] },
+    { file: "sound-drove-them-crazy.gif", name: "The sound drove them crazy", tags: ["gif", "reaction"] },
+    { file: "angry-bird.gif", name: "Angry Bird", tags: ["gif", "music", "reaction"] },
+    { file: "patrick.jpg", name: "Patrick laughing", tags: ["still", "reaction"] },
+    { file: "headphones-smile.jpg", name: "Headphones smile", tags: ["still", "reaction"] },
+    { file: "jungle.gif", name: "Jungle", tags: ["gif", "scenery"] },
+    { file: "please-stop-iq-too-low.gif", name: "Please Stop: an IQ too low", tags: ["gif", "iq", "reaction"] },
+    { file: "iq-too-low-original.png", name: "An IQ too low (original)", tags: ["still", "iq"] },
+    { file: "iq-too-low-clean.png", name: "An IQ too low (clean)", tags: ["still", "iq"] }
+  ];
+  var filters = ["all", "gif", "still", "iq", "reaction"];
+  var active = "all";
+  var grid = document.getElementById("grid");
+  var chips = document.getElementById("chips");
+  var q = document.getElementById("q");
+  var count = document.getElementById("count");
+  var empty = document.getElementById("empty");
+  var view = document.getElementById("view");
+  var viewImg = view.querySelector("img");
+  var toast = document.getElementById("toast");
+
+  function kind(f) { return f.split(".").pop().toUpperCase(); }
+  function path(f) { return "gifs/" + f; }
+  function thumb(f) { return /\.gif$/i.test(f) ? "gifs/thumbs/" + f.replace(/\.gif$/i, ".jpg") : path(f); }
+
+  function card(it) {
+    var el = document.createElement("div");
+    el.className = "card";
+    var a = document.createElement("a");
+    a.className = "pic";
+    a.href = path(it.file);
+    a.addEventListener("click", function (e) { e.preventDefault(); viewImg.src = path(it.file); view.classList.add("on"); });
+    var img = document.createElement("img");
+    img.loading = "lazy";
+    img.src = thumb(it.file);
+    img.alt = it.name;
+    a.appendChild(img);
+    if (/\.gif$/i.test(it.file)) { var pl = document.createElement("span"); pl.className = "play"; pl.textContent = "Tap to play"; a.appendChild(pl); }
+    var meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = '<p class="name"></p><p class="info"></p><div class="btns"></div>';
+    meta.querySelector(".name").textContent = it.name;
+    meta.querySelector(".info").textContent = kind(it.file) + " file";
+    var btns = meta.querySelector(".btns");
+    var dl = document.createElement("a");
+    dl.className = "btn main";
+    dl.textContent = "Download";
+    dl.href = path(it.file);
+    dl.setAttribute("download", it.file);
+    var cp = document.createElement("button");
+    cp.className = "btn";
+    cp.type = "button";
+    cp.textContent = "Copy link";
+    cp.addEventListener("click", function () {
+      var url = new URL(path(it.file), location.href).href;
+      var done = function () { toast.style.display = "block"; setTimeout(function () { toast.style.display = "none"; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, done); else done();
+    });
+    btns.appendChild(dl);
+    btns.appendChild(cp);
+    el.appendChild(a);
+    el.appendChild(meta);
+    return el;
+  }
+
+  function render() {
+    var term = q.value.trim().toLowerCase();
+    grid.textContent = "";
+    var n = 0;
+    items.forEach(function (it) {
+      var okTag = active === "all" || it.tags.indexOf(active) !== -1;
+      var okText = !term || it.name.toLowerCase().indexOf(term) !== -1 || it.tags.join(" ").indexOf(term) !== -1;
+      if (okTag && okText) { grid.appendChild(card(it)); n++; }
+    });
+    count.textContent = n + (n === 1 ? " item" : " items");
+    empty.style.display = n ? "none" : "block";
+  }
+
+  filters.forEach(function (f) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (f === active ? " on" : "");
+    b.textContent = f.charAt(0).toUpperCase() + f.slice(1);
+    b.addEventListener("click", function () {
+      active = f;
+      Array.prototype.forEach.call(chips.children, function (c) { c.classList.toggle("on", c === b); });
+      render();
+    });
+    chips.appendChild(b);
+  });
+  q.addEventListener("input", render);
+  view.addEventListener("click", function () { view.classList.remove("on"); viewImg.removeAttribute("src"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") view.click(); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -360,7 +360,7 @@
           config.frameworkUrl = t[2];
           config.codeUrl = t[3];
           config.cacheControl = function () { return "no-store"; };
-          if (matchMedia("(pointer: coarse)").matches) config.devicePixelRatio = 1;
+          config.devicePixelRatio = 1;
           script.src = URL.createObjectURL(new Blob([t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)")], { type: "text/javascript" }));
           document.body.appendChild(script);
         }).catch(function (e) { alert("Could not load the game: " + e.message); });

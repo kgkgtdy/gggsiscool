@@ -899,6 +899,7 @@ const titles = {
   [`gggs://${gamse2}/bloxorz`]: "Bloxorz",
   [`gggs://${gamse2}/labubu-rides-a-cart`]: "Labubu Rides a Cart",
   "gggs://music": "Music",
+  "gggs://gifs": "GIFs",
   [`gggs://${gamse2}/love-tester`]: "Love Tester",
   [`gggs://${gamse2}/minecraft-pocket-edition`]: "Minecraft Pocket Edition",
   [`gggs://${gamse2}/geometry-dash`]: "Geometry Dash",
@@ -4263,6 +4264,161 @@ frame.setAttribute(
         return;
       }
 
+if (route === "gggs://gifs") {
+  const content = pageHeader(
+    "GIFs",
+    "GIF Catalog",
+    "Tap a picture to see it big. Download any of them with one tap."
+  );
+  if (!document.getElementById("gc-style")) {
+    const st = document.createElement("style");
+    st.id = "gc-style";
+    st.textContent =
+      ".gc-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 16px}" +
+      ".gc-bar input{flex:1 1 200px;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid #2a3562;background:#141b33;color:#e9edff;font:inherit}" +
+      ".gc-chip{padding:9px 15px;border-radius:999px;border:1px solid #2a3562;background:#141b33;color:#9aa6d6;font:inherit;font-size:14px;cursor:pointer}" +
+      ".gc-chip.on{background:#b6ff3c;color:#10200a;border-color:#b6ff3c;font-weight:700}" +
+      ".gc-count{color:#9aa6d6;font-size:14px;margin-left:auto}" +
+      ".gc-grid{column-width:250px;column-gap:16px}" +
+      ".gc-card{break-inside:avoid;margin:0 0 16px;background:#141b33;border:1px solid #2a3562;border-radius:16px;overflow:hidden;color:#e9edff}" +
+      ".gc-pic{display:block;position:relative;background:#070a16;cursor:zoom-in}" +
+      ".gc-pic img{display:block;width:100%;height:auto}" +
+      ".gc-play{position:absolute;right:10px;bottom:10px;background:rgba(7,10,22,.78);color:#e9edff;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid #2a3562}" +
+      ".gc-meta{padding:12px 14px 14px}" +
+      ".gc-name{font-weight:700;font-size:16px;margin:0 0 3px}" +
+      ".gc-info{color:#9aa6d6;font-size:13px;margin:0 0 12px}" +
+      ".gc-btns{display:flex;gap:8px}" +
+      ".gc-btn{flex:1;text-align:center;text-decoration:none;cursor:pointer;border:1px solid #2a3562;background:#1b2444;color:#e9edff;border-radius:10px;padding:10px 8px;font:inherit;font-size:14px}" +
+      ".gc-btn.main{background:#b6ff3c;color:#10200a;border-color:#b6ff3c;font-weight:700}" +
+      ".gc-view{position:fixed;inset:0;background:rgba(4,6,14,.93);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999;cursor:zoom-out}" +
+      ".gc-view img{max-width:100%;max-height:100%;border-radius:12px}" +
+      ".gc-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#b6ff3c;color:#10200a;padding:10px 16px;border-radius:999px;font-weight:700;z-index:10000}";
+    document.head.appendChild(st);
+  }
+  const gcItems = [
+    { file: "who-is-this-kid.gif", name: "Who is this kid", tags: ["gif", "reaction"] },
+    { file: "sound-drove-them-crazy.gif", name: "The sound drove them crazy", tags: ["gif", "reaction"] },
+    { file: "angry-bird.gif", name: "Angry Bird", tags: ["gif", "music", "reaction"] },
+    { file: "patrick.jpg", name: "Patrick laughing", tags: ["still", "reaction"] },
+    { file: "headphones-smile.jpg", name: "Headphones smile", tags: ["still", "reaction"] },
+    { file: "jungle.gif", name: "Jungle", tags: ["gif", "scenery"] },
+    { file: "please-stop-iq-too-low.gif", name: "Please Stop: an IQ too low", tags: ["gif", "iq", "reaction"] },
+    { file: "iq-too-low-original.png", name: "An IQ too low (original)", tags: ["still", "iq"] },
+    { file: "iq-too-low-clean.png", name: "An IQ too low (clean)", tags: ["still", "iq"] }
+  ];
+  const gcFilters = ["all", "gif", "still", "iq", "reaction"];
+  let gcActive = "all";
+  const gcPath = (f) => "gifs/" + f;
+  const gcThumb = (f) => /\.gif$/i.test(f) ? "gifs/thumbs/" + f.replace(/\.gif$/i, ".jpg") : gcPath(f);
+  const bar = document.createElement("div");
+  bar.className = "gc-bar";
+  const search = document.createElement("input");
+  search.type = "search";
+  search.placeholder = "Search the catalog";
+  const chipBox = document.createElement("div");
+  chipBox.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+  const countEl = document.createElement("span");
+  countEl.className = "gc-count";
+  bar.append(search, chipBox, countEl);
+  const grid = document.createElement("div");
+  grid.className = "gc-grid";
+  const overlays = [];
+  const closeView = () => { while (overlays.length) overlays.pop().remove(); };
+  const gcToast = () => {
+    const t = document.createElement("div");
+    t.className = "gc-toast";
+    t.textContent = "Link copied";
+    document.body.append(t);
+    setTimeout(() => t.remove(), 1400);
+  };
+  const gcCard = (it) => {
+    const el = document.createElement("div");
+    el.className = "gc-card";
+    const pic = document.createElement("a");
+    pic.className = "gc-pic";
+    pic.href = gcPath(it.file);
+    pic.addEventListener("click", (e) => {
+      e.preventDefault();
+      const v = document.createElement("div");
+      v.className = "gc-view";
+      const im = document.createElement("img");
+      im.src = gcPath(it.file);
+      im.alt = it.name;
+      v.append(im);
+      v.addEventListener("click", closeView);
+      document.body.append(v);
+      overlays.push(v);
+    });
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.src = gcThumb(it.file);
+    img.alt = it.name;
+    pic.append(img);
+    if (/\.gif$/i.test(it.file)) {
+      const pl = document.createElement("span");
+      pl.className = "gc-play";
+      pl.textContent = "Tap to play";
+      pic.append(pl);
+    }
+    const meta = document.createElement("div");
+    meta.className = "gc-meta";
+    const nm = document.createElement("p");
+    nm.className = "gc-name";
+    nm.textContent = it.name;
+    const info = document.createElement("p");
+    info.className = "gc-info";
+    info.textContent = it.file.split(".").pop().toUpperCase() + " file";
+    const btns = document.createElement("div");
+    btns.className = "gc-btns";
+    const dl = document.createElement("a");
+    dl.className = "gc-btn main";
+    dl.textContent = "Download";
+    dl.href = gcPath(it.file);
+    dl.setAttribute("download", it.file);
+    const cp = document.createElement("button");
+    cp.className = "gc-btn";
+    cp.type = "button";
+    cp.textContent = "Copy link";
+    cp.addEventListener("click", () => {
+      const url = new URL(gcPath(it.file), document.baseURI).href;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(gcToast, gcToast); else gcToast();
+    });
+    btns.append(dl, cp);
+    meta.append(nm, info, btns);
+    el.append(pic, meta);
+    return el;
+  };
+  const gcRender = () => {
+    const term = search.value.trim().toLowerCase();
+    grid.textContent = "";
+    let n = 0;
+    gcItems.forEach((it) => {
+      const okTag = gcActive === "all" || it.tags.includes(gcActive);
+      const okText = !term || it.name.toLowerCase().includes(term) || it.tags.join(" ").includes(term);
+      if (okTag && okText) { grid.append(gcCard(it)); n++; }
+    });
+    countEl.textContent = n + (n === 1 ? " item" : " items");
+  };
+  gcFilters.forEach((f) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "gc-chip" + (f === gcActive ? " on" : "");
+    b.textContent = f.charAt(0).toUpperCase() + f.slice(1);
+    b.addEventListener("click", () => {
+      gcActive = f;
+      Array.from(chipBox.children).forEach((c) => c.classList.toggle("on", c === b));
+      gcRender();
+    });
+    chipBox.append(b);
+  });
+  search.addEventListener("input", gcRender);
+  tab.cleanup = closeView;
+  content.append(bar, grid);
+  tab.view.append(content);
+  gcRender();
+  return;
+}
+
 if (route === "gggs://music") {
   const content = pageHeader(
     "Music",
@@ -4431,6 +4587,14 @@ if (route === "gggs://landing") {
           artLabel: "Apps",
           artClass: "focus-art"
         });
+
+landingItems.push({
+  title: "GIFs",
+  description: "Browse, view and download GIFs and pictures.",
+  route: "gggs://gifs",
+  artLabel: "GIFs",
+  artClass: "focus-art"
+});
 
 landingItems.push({
   title: "Music",

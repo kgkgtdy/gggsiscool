@@ -4337,18 +4337,6 @@ if (route === "gggs://gifs") {
     const pic = document.createElement("a");
     pic.className = "gc-pic";
     pic.href = gcPath(it.file);
-    pic.addEventListener("click", (e) => {
-      e.preventDefault();
-      const v = document.createElement("div");
-      v.className = "gc-view";
-      const im = document.createElement("img");
-      im.src = gcPath(it.file);
-      im.alt = it.name;
-      v.append(im);
-      v.addEventListener("click", closeView);
-      document.body.append(v);
-      overlays.push(v);
-    });
     const img = document.createElement("img");
     img.loading = "lazy";
     img.src = gcThumb(it.file);
@@ -4359,6 +4347,31 @@ if (route === "gggs://gifs") {
       pl.className = "gc-play";
       pl.textContent = "Tap to play";
       pic.append(pl);
+      let latched = false;
+      let playing = false;
+      const setPlaying = (on) => {
+        if (on === playing) return;
+        playing = on;
+        if (on) {
+          pl.textContent = "Loading...";
+          img.onload = () => { if (playing) pl.textContent = "Tap to pause"; };
+          img.src = gcPath(it.file);
+        } else {
+          img.onload = null;
+          img.src = gcThumb(it.file);
+          pl.textContent = "Tap to play";
+        }
+      };
+      pic.addEventListener("click", (e) => {
+        e.preventDefault();
+        latched = !latched;
+        setPlaying(latched);
+      });
+      pic.addEventListener("mouseenter", () => { if (!latched) setPlaying(true); });
+      pic.addEventListener("mouseleave", () => { if (!latched) setPlaying(false); });
+    } else {
+      pic.target = "_blank";
+      pic.rel = "noopener";
     }
     const meta = document.createElement("div");
     meta.className = "gc-meta";

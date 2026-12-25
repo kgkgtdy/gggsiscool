@@ -4331,6 +4331,13 @@ if (route === "gggs://gifs") {
     document.body.append(t);
     setTimeout(() => t.remove(), 1400);
   };
+  const gcWatch = new WeakMap();
+  const gcIO = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      const fn = gcWatch.get(en.target);
+      if (fn) fn(en.isIntersecting);
+    });
+  }, { threshold: 0.35 });
   const gcCard = (it) => {
     const el = document.createElement("div");
     el.className = "gc-card";
@@ -4355,20 +4362,22 @@ if (route === "gggs://gifs") {
         if (on) {
           pl.textContent = "Loading...";
           img.onload = () => { if (playing) pl.textContent = "Tap to pause"; };
-          img.src = gcPath(it.file);
+          img.src = "gifs/play/" + it.file;
         } else {
           img.onload = null;
           img.src = gcThumb(it.file);
           pl.textContent = "Tap to play";
         }
       };
+      let visible = false;
+      const update = () => setPlaying(visible && !latched);
       pic.addEventListener("click", (e) => {
         e.preventDefault();
         latched = !latched;
-        setPlaying(latched);
+        update();
       });
-      pic.addEventListener("mouseenter", () => { if (!latched) setPlaying(true); });
-      pic.addEventListener("mouseleave", () => { if (!latched) setPlaying(false); });
+      gcWatch.set(pic, (v) => { visible = v; update(); });
+      gcIO.observe(pic);
     } else {
       pic.target = "_blank";
       pic.rel = "noopener";
@@ -4403,6 +4412,7 @@ if (route === "gggs://gifs") {
   };
   const gcRender = () => {
     const term = search.value.trim().toLowerCase();
+    gcIO.disconnect();
     grid.textContent = "";
     let n = 0;
     gcItems.forEach((it) => {
@@ -4425,7 +4435,7 @@ if (route === "gggs://gifs") {
     chipBox.append(b);
   });
   search.addEventListener("input", gcRender);
-  tab.cleanup = closeView;
+  tab.cleanup = () => { closeView(); gcIO.disconnect(); };
   content.append(bar, grid);
   tab.view.append(content);
   gcRender();

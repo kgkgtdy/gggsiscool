@@ -32,6 +32,11 @@
     key("R", "KeyR"), key("NOCLIP", "KeyV"), wheel("\u25B2", -120), wheel("\u25BC", 120), key("II", "Escape")
   ] };
 
+  var MOL = { look: true, stick: WASD, buttons: [
+    mouse("FIRE", 0), mouse("ALT", 2), key("JUMP", "Space"), key("RUN", "ShiftLeft", true), key("USE", "KeyE"), key("TALK", "KeyT"),
+    key("1", "Digit1"), key("SPAWN", "KeyQ"), wheel("\u25B2", -120), wheel("\u25BC", 120), key("II", "Escape")
+  ] };
+
   var DREAM = { look: true, stick: WASD, buttons: [
     key("USE", "KeyE"), key("JUMP", "Space"), key("RUN", "ShiftLeft", true), key("NEW", "KeyN"),
     key("1", "Digit1"), key("2", "Digit2"), key("3", "Digit3"), key("4", "Digit4"), key("II", "Escape")
@@ -39,7 +44,7 @@
 
   var PROFILES = {
     DreamThreshold: DREAM,
-    GModRealistic: GMOD, GamersMod: GMOD, Molcity: GMOD,
+    GModRealistic: GMOD, GamersMod: GMOD, Molcity: MOL,
     Baldi69420: BALDI, BaldiWeb: BALDI, BirthdayBash: BALDI, ClassicRemastered: BALDI, ClassicRemasteredUnlocked: BALDI,
     Build: BALDI, MinusB: BALDI, TheRook: BALDI, T3: BALDI, ConnecticutBackrooms: BALDI, MinusYellowDoorLock: BALDI,
     "67Plus1Minus1": BALDI, "67Plus1Minus1Realistic": BALDI,

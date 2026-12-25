@@ -556,7 +556,7 @@
         // 67+1-1 is pinned the same way. Change N67_REF after updating it.
         const N67_REF = "1d036d1046acf57bcad4a71cbc182ec307b76db9";
         const DREAM_REF = "2648668db015f9de136d908129d2cbb7dccda203";
-        const MOLCITY_REF = "4a8a1118dd6087db38cd8f3198f2b2fc98e93c05";
+        const MOLCITY_REF = "0efba7e3d181d44eb1b438021666b5266e76790f";
         const GMODR_REF = "fde49d2a166351411ea6be0ee82aa448e2713f55";
         const IAGR_REF = "81e0b533163c8bbeee8cbb568d3737a4324150a8";
         const N67R_REF = "1ea8f9f9a5462f31e8fe45221c4a3c5119f3e0df";

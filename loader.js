@@ -325,7 +325,7 @@
     }
     // -YELLOWDOORLOCK is a Brotli Unity build. Use the unpacked copies next to the original files, and give the loader a
     // usable base for StreamingAssets inside the game frame. All of this happens in memory.
-    if (/\/Gmas\/(MinusYellowDoorLock|67Plus1Minus1|BaldiPortalGun)\//.test(url)) {
+    if (/\/Gmas\/(MinusYellowDoorLock|67Plus1Minus1|BaldiPortalGun|ffnkaeskjfhjsjhfas)\//.test(url)) {
       html = html.split('.data.br"').join('.data"').split('.wasm.br"').join('.wasm"').split('.framework.js.br"').join('.framework.js"');
       html = html.split("script.src = loaderUrl;").join("");
       const bootLock = function () {
@@ -335,7 +335,7 @@
           config.frameworkUrl = js(t[1]);
           script.src = js(t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)"));
           // 67+1-1: Unity must not keep its files in the browser cache.
-          if (/67Plus1Minus1|BaldiPortalGun/.test(document.baseURI)) config.cacheControl = function () { return "no-store"; };
+          if (/67Plus1Minus1|BaldiPortalGun|ffnkaeskjfhjsjhfas/.test(document.baseURI)) config.cacheControl = function () { return "no-store"; };
           if (/BaldiPortalGun/.test(document.baseURI) && matchMedia("(pointer: coarse)").matches) config.devicePixelRatio = 0.5;
           document.body.appendChild(script);
         }).catch(function (e) { alert("Could not load the game: " + e.message); });
@@ -368,7 +368,7 @@
       html = html.split("document.body.appendChild(script);").join("(" + bootDream.toString() + ")();");
     }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
-    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold)\//.test(url)) {
+    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|ffnkaeskjfhjsjhfas)\//.test(url)) {
       html = html.replace("</head>", "<style>html,body{width:100%;height:100%;overflow:hidden;background:#000}" +
         "#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}" +
         "#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>");

@@ -3328,11 +3328,23 @@ if (route === `gggs://${gamse2}/what-the-dog-doin`) {
   frame.allowFullscreen = true;
 
   frame.style.position = "absolute";
-  frame.style.inset = "0";
-  frame.style.width = "100%";
-  frame.style.height = "100%";
   frame.style.border = "0";
   frame.style.display = "block";
+  frame.style.background = "#000";
+
+  const WTD_RATIO = 640 / 1136;
+  const wtdFit = () => {
+    const vw = tab.view.clientWidth, vh = tab.view.clientHeight;
+    let w = vw, h = vw / WTD_RATIO;
+    if (h > vh) { h = vh; w = vh * WTD_RATIO; }
+    frame.style.width = Math.round(w) + "px";
+    frame.style.height = Math.round(h) + "px";
+    frame.style.left = Math.round((vw - w) / 2) + "px";
+    frame.style.top = Math.round((vh - h) / 2) + "px";
+  };
+  wtdFit();
+  const wtdRO = new ResizeObserver(wtdFit);
+  wtdRO.observe(tab.view);
 
   frame.addEventListener("load", () => {
     frame.focus();
@@ -3342,6 +3354,7 @@ if (route === `gggs://${gamse2}/what-the-dog-doin`) {
   tab.view.append(frame);
 
   tab.cleanup = () => {
+    wtdRO.disconnect();
     frame.remove();
     if (previousStyle === null) tab.view.removeAttribute("style");
     else tab.view.setAttribute("style", previousStyle);

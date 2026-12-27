@@ -179,7 +179,7 @@
       html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/, "")
         .replace('<script type="module" src="js/game.js"></script>', '<script type="module" src="' + mk(game) + '"></script>');
     }
-    html = await fixStatic(html, url);
+    if (!/\/WhatTheDogDoin\//.test(url)) html = await fixStatic(html, url);
     if (/\/Gmas\/(GamersMod|GModRealistic|Molcity)\//.test(url)) {
       let controls = false;
       try { controls = localStorage.getItem("gggs-mobile-controls") === "1"; } catch (e) {}

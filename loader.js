@@ -579,6 +579,7 @@
             if (/\/WhatTheDogDoin\//.test(url)) {
               const shim = '<script>var WTDprev=System.constructor.prototype.instantiate;System.constructor.prototype.instantiate=function(u,p){var L=this,P=WTDprev;try{var reg=P.call(this,u,p);if(reg)return reg}catch(e){}return fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status+" for "+u);return r.text()}).then(function(t){(0,eval)(t+"\\n//# sourceURL="+u);return L.getRegister(u)})};var WTDresolve=System.constructor.prototype.resolve;System.constructor.prototype.resolve=function(id,p){if(id==="cc")return new URL("cocos-js/cc.js",document.baseURI).href;return WTDresolve.call(this,id,p)};System.import("cc").then(function(ccMod){var ccNs=ccMod&&ccMod.default?ccMod.default:ccMod;if(ccNs&&ccNs.settings&&!ccNs.settings.reSettings){ccNs.settings.reSettings=function(cat,key,val){return ccNs.settings.overrideSettings(cat,key,val)}}}).catch(function(e){});</script>';
               html = html.replace(/(<script\s+src="[^"]*"><\/script>)/, '$1' + shim);
+              html = html.replace(/(<\/style>)/, '#GameDiv{position:static!important;left:0!important;top:0!important;bottom:auto!important;transform:none!important;width:100%!important;height:100%!important}$1');
             }
             this.srcdoc = html;
           })

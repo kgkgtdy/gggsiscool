@@ -575,7 +575,7 @@
           .replace("/GmasGggs/main/Gmas/GamersMod/", "/GmasGggs/" + GMODS_REF + "/Gmas/GamersMod/")
           .replace("/GmasGggs2/main/Gmas/ffnkaeskjfhjsjhfas/", "/GmasGggs2/" + FFN_REF + "/Gmas/ffnkaeskjfhjsjhfas/")
           .replace("/GmasGggs2/main/Gmas/WhatTheDogDoin/", "/GmasGggs2/" + WTD_REF + "/Gmas/WhatTheDogDoin/"))
-          .then((html) => { this.srcdoc = html; })
+          .then((html) => { this.srcdoc = /\/WhatTheDogDoin\//.test(url) ? html.replace(/<head[^>]*>/i, (m) => m + '<base href="https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/' + WTD_REF + '/Gmas/WhatTheDogDoin/">') : html; })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
       } else {
         src.set.call(this, value);

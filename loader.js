@@ -578,7 +578,7 @@
           .then((html) => {
             if (/\/WhatTheDogDoin\//.test(url)) {
               const base = '<base href="https://cdn.jsdelivr.net/gh/kgkgtdy/GmasGggs2@' + WTD_REF + '/Gmas/WhatTheDogDoin/">';
-              const shim = '<script>System.constructor.prototype.instantiate=function(u,p){var L=this;return fetch(u,{credentials:"omit"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status+" for "+u);return r.text()}).then(function(t){(0,eval)(t+"\\n//# sourceURL="+u);return L.getRegister(u)})};var WTDresolve=System.constructor.prototype.resolve;System.constructor.prototype.resolve=function(id,p){if(id==="cc")return new URL("cocos-js/cc.js",document.baseURI).href;return WTDresolve.call(this,id,p)};</script>';
+              const shim = '<script>System.constructor.prototype.instantiate=function(u,p){var L=this;return fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status+" for "+u);return r.text()}).then(function(t){(0,eval)(t+"\\n//# sourceURL="+u);return L.getRegister(u)})};var WTDresolve=System.constructor.prototype.resolve;System.constructor.prototype.resolve=function(id,p){if(id==="cc")return new URL("cocos-js/cc.js",document.baseURI).href;return WTDresolve.call(this,id,p)};</script>';
               html = html.replace(/(<script\s+src="src\/system\.bundle[^"]*"><\/script>)/, '$1' + shim);
               this.srcdoc = base + html;
             } else {

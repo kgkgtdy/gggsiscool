@@ -575,7 +575,16 @@
           .replace("/GmasGggs/main/Gmas/GamersMod/", "/GmasGggs/" + GMODS_REF + "/Gmas/GamersMod/")
           .replace("/GmasGggs2/main/Gmas/ffnkaeskjfhjsjhfas/", "/GmasGggs2/" + FFN_REF + "/Gmas/ffnkaeskjfhjsjhfas/")
           .replace("/GmasGggs2/main/Gmas/WhatTheDogDoin/", "/GmasGggs2/" + WTD_REF + "/Gmas/WhatTheDogDoin/"))
-          .then((html) => { this.srcdoc = /\/WhatTheDogDoin\//.test(url) ? '<base href="https://cdn.jsdelivr.net/gh/kgkgtdy/GmasGggs2@' + WTD_REF + '/Gmas/WhatTheDogDoin/">' + html : html; })
+          .then((html) => {
+            if (/\/WhatTheDogDoin\//.test(url)) {
+              const base = '<base href="https://cdn.jsdelivr.net/gh/kgkgtdy/GmasGggs2@' + WTD_REF + '/Gmas/WhatTheDogDoin/">';
+              const shim = '<script>System.constructor.prototype.instantiate=function(u,p){var L=this;return fetch(u,{credentials:"omit"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status+" for "+u);return r.text()}).then(function(t){(0,eval)(t+"\\n//# sourceURL="+u);return L.getRegister(u)})};</script>';
+              html = html.replace(/(<script\s+src="src\/system\.bundle[^"]*"><\/script>)/, '$1' + shim);
+              this.srcdoc = base + html;
+            } else {
+              this.srcdoc = html;
+            }
+          })
           .catch((err) => { this.srcdoc = "<p>" + err.message + "</p>"; });
       } else {
         src.set.call(this, value);

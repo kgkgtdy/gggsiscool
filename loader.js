@@ -563,7 +563,7 @@
         const PORTALGUN_REF = "149243e575d8e221a14b349cea38769dae24c134";
         const FFN_REF = "c056cb3e95c96d127a1c34e4542405ebe5bfacec";
         const WTD_REF = "aa17063";
-        const GMODS_REF = "d18e17dbf470829889397e2ee5d0d41f7af4d60f";
+        const GMODS_REF = "4738f487ad299365b8889b504c59d9b14e10bf5a";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
           .replace("/GmasGggs2/main/Gmas/DreamThreshold/", "/GmasGggs2/" + DREAM_REF + "/Gmas/DreamThreshold/")

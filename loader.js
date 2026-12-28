@@ -15,7 +15,58 @@
   const extOf = (u) => (u.split(/[?#]/)[0].split(".").pop() || "").toLowerCase();
   const typed = (u) => u.startsWith(RAW) && TYPES[extOf(u)];
   const blobCache = {};
-  function blobUrl(u) {
+  function liminalChatter() {
+  var jobs = [], talk = window.liminalTalk = { note: "ready", jobs: jobs, results: [] };
+  var box = document.createElement("div"), hide, chats = {};
+  box.style.cssText = "position:fixed;left:50%;bottom:22%;transform:translateX(-50%);max-width:70%;padding:9px 16px;border-radius:10px;background:rgba(0,0,0,.75);color:#fff;font:17px Verdana,sans-serif;text-align:center;z-index:2147483647;pointer-events:none;display:none";
+  function show(text, ms) {
+    if (!box.parentNode) (document.fullscreenElement || document.body).appendChild(box);
+    box.textContent = text;
+    box.style.display = "block";
+    clearTimeout(hide);
+    hide = setTimeout(function () { box.style.display = "none"; }, ms);
+  }
+  function wait(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
+  (async function () {
+    try {
+      var adapter = navigator.gpu && await navigator.gpu.requestAdapter();
+      if (!adapter) throw new Error("this browser has no WebGPU");
+      var lib = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
+      var model = adapter.features.has("shader-f16") ? "Llama-3.2-1B-Instruct-q4f16_1-MLC" : "Llama-3.2-1B-Instruct-q4f32_1-MLC";
+      var engine = await lib.CreateMLCEngine(model, { initProgressCallback: function (p) { show("Passenger voices: loading " + Math.round(p.progress * 100) + "%", 4000); } });
+      show("Passenger voices: ready", 2500);
+      for (;;) {
+        var job = jobs.pop();
+        jobs.length = 0;
+        if (!job) { await wait(100); continue; }
+        var system = job.system, user = job.user, who = "Passenger", chat = null;
+        var pair = /([^.\s][^.\n]*?) and ([^.\n]*?) are talking about ([^\n]*?)\.\n/.exec(user);
+        if (pair) {
+          var key = pair[1] + "|" + pair[2] + "|" + pair[3];
+          chat = chats[key] || (chats[key] = []);
+          who = chat.length % 2 ? pair[2] : pair[1];
+          var other = chat.length % 2 ? pair[1] : pair[2];
+          system = "You voice " + who + ", a passenger on a train travelling through the Backrooms. Reply with only the words " + who + " says out loud, one short sentence under 16 words. No name, no quotes, no actions.";
+          user = user.slice(0, pair.index + pair[0].length) + (chat.length ? chat.slice(-5).join("\n") + "\nWhat does " + who + " say back? Do not repeat anything already said." : who + " starts. What does " + who + " say to " + other + "?");
+        }
+        try {
+          var answer = await engine.chat.completions.create({ messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: 0.9, top_p: 0.95, max_tokens: 40, frequency_penalty: 0.6 });
+          var line = (answer.choices[0].message.content || "").trim().split("\n")[0];
+          if (line.indexOf(who + ":") === 0) line = line.slice(who.length + 1);
+          line = line.trim().replace(/^["*\u201c]+|["*\u201d]+$/g, "").slice(0, 140);
+          if (line) {
+            if (chat) { chat.push(who + ": " + line); if (chat.length >= 10) chat.length = 0; }
+            var ms = 1800 + line.length * 50;
+            show(who + ": " + line, ms);
+            await wait(ms + 250);
+          }
+        } catch (error) { console.warn(error); await wait(2000); }
+        talk.results.push(JSON.stringify({ id: job.id, text: "" }));
+      }
+    } catch (error) { show("Passenger voices failed to load: " + error.message, 8000); }
+  })();
+}
+function blobUrl(u) {
     return (blobCache[u] = blobCache[u] || fetch(u)
       .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status + " for " + u); return r.arrayBuffer(); })
       .then((b) => {
@@ -367,9 +418,9 @@
       };
       html = html.split("document.body.appendChild(script);").join("(" + bootDream.toString() + ")();");
     }
-    // The Liminal Line: keep the web passenger AI from starting, because its speech text replaces all on-screen text.
+    // The Liminal Line: the passenger AI runs here and draws its lines on the page, because lines drawn by the game replace all its other text.
     if (/\/Gmas\/LiminalLine\//.test(url)) {
-      html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>window.liminalTalk={note:"ready",jobs:[],results:[]}<\/script>'; });
+      html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + liminalChatter.toString() + ')()<\/script>'; });
     }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
     if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|LiminalLine|ffnkaeskjfhjsjhfas)\//.test(url)) {

@@ -918,6 +918,7 @@ const titles = {
   [`gggs://${gamse2}/dream-threshold`]: "Dream Threshold",
   [`gggs://${gamse2}/ffnkaeskjfhjsjhfas`]: "ffnkaeskjfhjsjhfas",
   [`gggs://${gamse2}/what-the-dog-doin`]: "What The Dog Doin",
+  [`gggs://${gamse2}/liminal-line`]: "The Liminal Line",
   "gggs://settings": "Settings",
 [`gggs://${gamse2}`]: gamse,
   [`gggs://${gamse2}/baby-musical-instruments`]: "Baby Musical Instruments",
@@ -1395,6 +1396,13 @@ const catalog = [
     route: `gggs://${gamse2}/what-the-dog-doin`,
     category: gamse2,
     image: "imgs/what-the-dog-doin.jpg"
+  },
+  {
+    title: "The Liminal Line",
+    description: "Run a train through the backrooms and serve your passengers.",
+    route: `gggs://${gamse2}/liminal-line`,
+    category: gamse2,
+    image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/52c1b0cf3681673c84712378046e11fb5f8bc488/Gmas/LiminalLine/card.png"
   },
   
 
@@ -3305,6 +3313,40 @@ if (route === `gggs://${gamse2}/ffnkaeskjfhjsjhfas`) {
   }, { once: true });
 
   frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/ffnkaeskjfhjsjhfas/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/liminal-line`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "The Liminal Line";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/LiminalLine/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

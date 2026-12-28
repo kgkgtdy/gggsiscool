@@ -342,7 +342,7 @@
       };
       html = html.split("document.body.appendChild(script);").join("(" + bootLock.toString() + ")();");
     }
-    if (/\/Gmas\/DreamThreshold\//.test(url)) {
+    if (/\/Gmas\/(DreamThreshold|LiminalLine)\//.test(url)) {
       html = html.split("script.src = loaderUrl;").join("");
       const bootDream = function () {
         var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r; }); };
@@ -368,7 +368,7 @@
       html = html.split("document.body.appendChild(script);").join("(" + bootDream.toString() + ")();");
     }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
-    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|ffnkaeskjfhjsjhfas)\//.test(url)) {
+    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|LiminalLine|ffnkaeskjfhjsjhfas)\//.test(url)) {
       html = html.replace("</head>", "<style>html,body{width:100%;height:100%;overflow:hidden;background:#000}" +
         "#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}" +
         "#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>");
@@ -563,6 +563,7 @@
         const PORTALGUN_REF = "149243e575d8e221a14b349cea38769dae24c134";
         const FFN_REF = "c056cb3e95c96d127a1c34e4542405ebe5bfacec";
         const WTD_REF = "aa17063";
+        const LIMINAL_REF = "52c1b0cf3681673c84712378046e11fb5f8bc488";
         const GMODS_REF = "4738f487ad299365b8889b504c59d9b14e10bf5a";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
@@ -574,7 +575,8 @@
           .replace("/GmasGggs2/main/Gmas/BaldiPortalGun/", "/GmasGggs2/" + PORTALGUN_REF + "/Gmas/BaldiPortalGun/")
           .replace("/GmasGggs/main/Gmas/GamersMod/", "/GmasGggs/" + GMODS_REF + "/Gmas/GamersMod/")
           .replace("/GmasGggs2/main/Gmas/ffnkaeskjfhjsjhfas/", "/GmasGggs2/" + FFN_REF + "/Gmas/ffnkaeskjfhjsjhfas/")
-          .replace("/GmasGggs2/main/Gmas/WhatTheDogDoin/", "/GmasGggs2/" + WTD_REF + "/Gmas/WhatTheDogDoin/"))
+          .replace("/GmasGggs2/main/Gmas/WhatTheDogDoin/", "/GmasGggs2/" + WTD_REF + "/Gmas/WhatTheDogDoin/")
+          .replace("/GmasGggs2/main/Gmas/LiminalLine/", "/GmasGggs2/" + LIMINAL_REF + "/Gmas/LiminalLine/"))
           .then((html) => {
             if (/\/WhatTheDogDoin\//.test(url)) {
               const shim = '<script>var WTDprev=System.constructor.prototype.instantiate;System.constructor.prototype.instantiate=function(u,p){var L=this,P=WTDprev;try{var reg=P.call(this,u,p);if(reg)return reg}catch(e){}return fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status+" for "+u);return r.text()}).then(function(t){(0,eval)(t+"\\n//# sourceURL="+u);return L.getRegister(u)})};var WTDresolve=System.constructor.prototype.resolve;System.constructor.prototype.resolve=function(id,p){if(id==="cc")return new URL("cocos-js/cc.js",document.baseURI).href;return WTDresolve.call(this,id,p)};System.import("cc").then(function(ccMod){var ccNs=ccMod&&ccMod.default?ccMod.default:ccMod;if(ccNs&&ccNs.settings&&!ccNs.settings.reSettings){ccNs.settings.reSettings=function(cat,key,val){return ccNs.settings.overrideSettings(cat,key,val)}}["PhysicsSystem","PhysicsSystem2D"].forEach(function(nm){var C=ccNs&&ccNs[nm];if(C&&C.instance&&!C.instance.resetConfiguration){C.instance.resetConfiguration=function(cfg){try{if(cfg&&cfg.collisionMatrix){this.collisionMatrix=this.collisionMatrix||{};for(var k in cfg.collisionMatrix)this.collisionMatrix[k]=cfg.collisionMatrix[k]}if(cfg&&cfg.collisionGroups)this.collisionGroups=cfg.collisionGroups}catch(e){}}}});try{var SkC=ccNs&&ccNs.sp&&ccNs.sp.Skeleton;if(SkC&&SkC.prototype&&SkC.prototype.setSkin&&!SkC.prototype.setSkin.__wtdPatched){var origSetSkin=SkC.prototype.setSkin;var patchedSetSkin=function(name){if(name==="xiangqie_1")name="guguguagua_1";return origSetSkin.call(this,name)};patchedSetSkin.__wtdPatched=true;SkC.prototype.setSkin=patchedSetSkin;var dsDesc=Object.getOwnPropertyDescriptor(SkC.prototype,"defaultSkin");if(dsDesc&&dsDesc.set&&!dsDesc.set.__wtdPatched){var origDsSet=dsDesc.set;var patchedDsSet=function(v){if(v==="xiangqie_1")v="guguguagua_1";return origDsSet.call(this,v)};patchedDsSet.__wtdPatched=true;Object.defineProperty(SkC.prototype,"defaultSkin",{get:dsDesc.get,set:patchedDsSet,configurable:true,enumerable:dsDesc.enumerable})}}}catch(e){}}).catch(function(e){});</script>';

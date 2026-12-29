@@ -367,9 +367,10 @@ function blobUrl(u) {
         ]).then(function (t) {
           config.dataUrl = t[1];
           config.frameworkUrl = t[2];
+          var liminal = /LiminalLine/.test(config.codeUrl);
           config.codeUrl = t[3];
           config.cacheControl = function () { return "no-store"; };
-          config.devicePixelRatio = 1;
+          config.devicePixelRatio = liminal ? 0.7 : 1;
           script.src = URL.createObjectURL(new Blob([t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)")], { type: "text/javascript" }));
           document.body.appendChild(script);
         }).catch(function (e) { alert("Could not load the game: " + e.message); });
@@ -383,7 +384,7 @@ function blobUrl(u) {
         Object.defineProperty(window, "liminalTalk", { configurable: true, get: function () { return talk; }, set: function (v) {
           talk = v;
           v.jobs.shift = function () {
-            if (Date.now() - last < 3500 || !this.length) return undefined;
+            if (Date.now() - last < 8000 || !this.length) return undefined;
             last = Date.now();
             return Array.prototype.shift.call(this);
           };

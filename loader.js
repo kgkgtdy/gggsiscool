@@ -392,39 +392,19 @@ function blobUrl(u) {
       };
       html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + paceTalk.toString() + ')()<\/script>'; });
     }
-    // The Liminal Line: show the first game errors on screen so a freeze can be reported from a screenshot.
+    // The Liminal Line: Safari refuses mouse lock without a click, and Unity reports that as a crash popup.
     if (/\/Gmas\/LiminalLine\//.test(url)) {
-      const showErrors = function () {
-        var box, seen = [];
-        var add = function (what) {
-          var text = String(what && what.stack ? what + "\n" + what.stack : what).slice(0, 500);
-          if (seen.length >= 3 || seen.indexOf(text) >= 0 || !document.body) return;
-          seen.push(text);
-          if (!box) {
-            box = document.createElement("pre");
-            box.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;max-height:45%;overflow:hidden;margin:0;padding:8px;background:#300;color:#fff;font:12px monospace;white-space:pre-wrap;z-index:2147483647;pointer-events:none";
-            document.body.appendChild(box);
-          }
-          box.textContent = "GAME ERROR, screenshot this\n" + seen.join("\n---\n");
+      const calmLock = function () {
+        var real = Element.prototype.requestPointerLock;
+        if (real) Element.prototype.requestPointerLock = function () {
+          try {
+            var asked = real.apply(this, arguments);
+            return asked && asked.catch ? asked.catch(function () {}) : asked;
+          } catch (error) { console.warn(error); }
         };
-        window.addEventListener("error", function (e) { add(e.error || e.message); });
-        window.addEventListener("unhandledrejection", function (e) { add(e.reason); });
-        window.addEventListener("webglcontextlost", function () { add("The graphics chip dropped the game (WebGL context lost)"); }, true);
-        window.alert = add;
-        var real = console.error;
-        console.error = function () {
-          var text = Array.prototype.join.call(arguments, " ");
-          if (/exception|abort|out of memory|RuntimeError|table index|unreachable/i.test(text)) add(text);
-          return real.apply(console, arguments);
-        };
-        var log = console.log;
-        console.log = function () {
-          var text = Array.prototype.join.call(arguments, " ");
-          if (/^\w*Exception\b|out of memory/i.test(text)) add(text);
-          return log.apply(console, arguments);
-        };
+        window.alert = function (message) { console.warn(message); };
       };
-      html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + showErrors.toString() + ')()<\/script>'; });
+      html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + calmLock.toString() + ')()<\/script>'; });
     }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
     if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|LiminalLine|ffnkaeskjfhjsjhfas)\//.test(url)) {

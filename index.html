@@ -4489,7 +4489,7 @@ if (route === "gggs://gifs") {
   ];
   const gcFilters = ["all", "gif", "still", "iq", "reaction"];
   let gcActive = "all";
-  const gcPath = (f) => "gifs/" + f;
+  const gcPath = (f) => (/\.gif$/i.test(f) ? "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/6026394b086f415a2b3b3c15bce9223e62aa83f7/gifs/" : "gifs/") + f;
   const gcThumb = (f) => /\.gif$/i.test(f) ? "gifs/thumbs/" + f.replace(/\.gif$/i, ".jpg") : gcPath(f);
   const bar = document.createElement("div");
   bar.className = "gc-bar";

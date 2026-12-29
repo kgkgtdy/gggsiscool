@@ -342,7 +342,7 @@ function blobUrl(u) {
       };
       html = html.split("document.body.appendChild(script);").join("(" + bootLock.toString() + ")();");
     }
-    if (/\/Gmas\/(DreamThreshold|LiminalLine)\//.test(url)) {
+    if (/\/Gmas\/(DreamThreshold|LiminalLine|Baldi1999)\//.test(url)) {
       html = html.split("script.src = loaderUrl;").join("");
       const bootDream = function () {
         var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r; }); };
@@ -613,7 +613,7 @@ function blobUrl(u) {
       html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + liminalNet.toString() + ')()<\/script>'; });
     }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
-    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|LiminalLine|ffnkaeskjfhjsjhfas)\//.test(url)) {
+    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|LiminalLine|ffnkaeskjfhjsjhfas|Baldi1999)\//.test(url)) {
       html = html.replace("</head>", "<style>html,body{width:100%;height:100%;overflow:hidden;background:#000}" +
         "#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}" +
         "#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>");
@@ -808,6 +808,7 @@ function blobUrl(u) {
         const PORTALGUN_REF = "149243e575d8e221a14b349cea38769dae24c134";
         const FFN_REF = "c056cb3e95c96d127a1c34e4542405ebe5bfacec";
         const WTD_REF = "aa17063";
+        const BALDI99_REF = "3d0a260ec26303e5a8eda8277deddad2ea76115d";
         const LIMINAL_REF = "c20dc58682cc481b12fde1b36382c4c790632b42";
         const PDAY_REF = "83951c7c6bf913634100e4f078ce08824ba702e1";
         const GMODS_REF = "4738f487ad299365b8889b504c59d9b14e10bf5a";
@@ -823,6 +824,7 @@ function blobUrl(u) {
           .replace("/GmasGggs/main/Gmas/GamersMod/", "/GmasGggs/" + GMODS_REF + "/Gmas/GamersMod/")
           .replace("/GmasGggs2/main/Gmas/ffnkaeskjfhjsjhfas/", "/GmasGggs2/" + FFN_REF + "/Gmas/ffnkaeskjfhjsjhfas/")
           .replace("/GmasGggs2/main/Gmas/WhatTheDogDoin/", "/GmasGggs2/" + WTD_REF + "/Gmas/WhatTheDogDoin/")
+          .replace("/GmasGggs2/main/Gmas/Baldi1999/", "/GmasGggs2/" + BALDI99_REF + "/Gmas/Baldi1999/")
           .replace("/GmasGggs2/main/Gmas/LiminalLine/", "/GmasGggs2/" + LIMINAL_REF + "/Gmas/LiminalLine/"))
           .then((html) => {
             if (/\/WhatTheDogDoin\//.test(url)) {

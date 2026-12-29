@@ -920,6 +920,7 @@ const titles = {
   [`gggs://${gamse2}/what-the-dog-doin`]: "What The Dog Doin",
   [`gggs://${gamse2}/liminal-line`]: "The Liminal Line",
   [`gggs://${gamse2}/principals-day`]: "Principal's Day",
+  [`gggs://${gamse2}/baldi-1999`]: "Baldi'1999",
   "gggs://settings": "Settings",
 [`gggs://${gamse2}`]: gamse,
   [`gggs://${gamse2}/baby-musical-instruments`]: "Baby Musical Instruments",
@@ -1411,6 +1412,13 @@ const catalog = [
     route: `gggs://${gamse2}/principals-day`,
     category: gamse2,
     image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs/42f033dc6563a17cd7ee4223e27a547fce2f89d6/Gmas/PrincipalsDay/card.png"
+  },
+  {
+    title: "Baldi'1999 | Baldi Mod",
+    description: "Collect the notebooks while the school burns around you.",
+    route: `gggs://${gamse2}/baldi-1999`,
+    category: gamse2,
+    image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/3d0a260ec26303e5a8eda8277deddad2ea76115d/Gmas/Baldi1999/card.jpg"
   },
   
 
@@ -3355,6 +3363,40 @@ if (route === `gggs://${gamse2}/liminal-line`) {
   }, { once: true });
 
   frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/LiminalLine/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/baldi-1999`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Baldi'1999";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/Baldi1999/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

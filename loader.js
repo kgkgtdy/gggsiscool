@@ -619,7 +619,7 @@ function blobUrl(u) {
         const FFN_REF = "c056cb3e95c96d127a1c34e4542405ebe5bfacec";
         const WTD_REF = "aa17063";
         const LIMINAL_REF = "d32755595f06822512c2c29643ffd4fad721c3ed";
-        const PDAY_REF = "ba0630ffc08664228faf1f59953f694ff970c593";
+        const PDAY_REF = "2384d49cc341d175316713000ad30489dcddc77a";
         const GMODS_REF = "4738f487ad299365b8889b504c59d9b14e10bf5a";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")

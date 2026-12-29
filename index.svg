@@ -8,7 +8,30 @@
   </foreignObject>
   <script><![CDATA[
     var loader = new URL("loader.js", document.URL).href;
-    document.getElementById("app").srcdoc =
-      '<!DOCTYPE html><body style="margin:0"><script src="' + loader + '"><\/script></body>';
+    var started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      document.getElementById("app").srcdoc =
+        '<!DOCTYPE html><body style="margin:0"><script src="' + loader + '"><\/script></body>';
+    }
+    var workers = window.top === window && window.chrome && navigator.serviceWorker;
+    if (!workers) start();
+    else {
+      var tried = false;
+      try {
+        tried = sessionStorage.getItem("gggs-isolate") === location.pathname;
+        if (!window.crossOriginIsolated) sessionStorage.setItem("gggs-isolate", location.pathname);
+      } catch (e) { tried = true; }
+      var timer = setTimeout(start, 4000);
+      workers.register(new URL("sw.js", document.URL).href, { updateViaCache: "none" })
+        .then(function () { return workers.ready; })
+        .then(function () {
+          clearTimeout(timer);
+          if (!window.crossOriginIsolated && !tried && !started) location.reload();
+          else start();
+        })
+        .catch(start);
+    }
   ]]></script>
 </svg>

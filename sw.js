@@ -11,14 +11,15 @@ self.addEventListener("fetch", (e) => {
   const scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   const path = url.pathname.slice(scope.pathname.length);
-  if (path === "index.svg" && url.searchParams.has("blender")) return e.respondWith(isolated(e.request));
-  if (path.startsWith("apps/blender/") && !path.endsWith("card.svg")) e.respondWith(serve(path.slice(13) === "app.html" ? "index.html" : path.slice(13)));
+  if (path.startsWith("apps/blender/") && !path.endsWith("card.svg")) return e.respondWith(serve(path.slice(13) === "app.html" ? "index.html" : path.slice(13)));
+  if (e.request.mode === "navigate") e.respondWith(isolated(e.request));
 });
 
 async function isolated(request) {
   const res = await fetch(request.url, { cache: "no-store" });
   const headers = new Headers(res.headers);
   for (const key in ISOLATE) headers.set(key, ISOLATE[key]);
+  headers.set("Cross-Origin-Embedder-Policy", "credentialless");
   return new Response(res.body, { status: res.status, headers });
 }
 

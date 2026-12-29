@@ -1619,15 +1619,8 @@ async function openBlenderIn(tab) {
     else tab.view.setAttribute("style", previousStyle);
   };
   try {
-    if (!navigator.serviceWorker) throw new Error("This browser blocks service workers here.");
     if (!navigator.gpu) throw new Error("Blender needs WebGPU. Update this browser.");
-    await navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href, { updateViaCache: "none" });
-    await navigator.serviceWorker.ready;
-    if (!window.crossOriginIsolated) {
-      if (/[?&]blender=1/.test(window.top.location.search)) throw new Error("This browser would not switch on cross-origin isolation.");
-      window.top.location.replace(new URL("index.svg?blender=1", document.baseURI).href);
-      return;
-    }
+    if (!window.crossOriginIsolated) throw new Error("Open GGGS in Google Chrome from its normal link, then try again.");
     frame = document.createElement("iframe");
     frame.className = "game-frame";
     frame.title = "Blender";
@@ -1640,7 +1633,7 @@ async function openBlenderIn(tab) {
     note.remove();
     tab.view.append(frame);
   } catch (err) {
-    note.textContent = "Blender could not start here. " + err.message + " Open GGGS from its normal link, not about:blank.";
+    note.textContent = "Blender could not start here. " + err.message;
   }
 }
 
@@ -5055,9 +5048,6 @@ addGrid(content, landingItems);
     openTab("gggs://landing");
 openTab(`gggs://${gamse2}`, false);
     openTab("gggs://apps", false);
-    try {
-      if (/[?&]blender=1/.test(window.top.location.search)) openTab(`gggs://${gamse2}/blender`);
-    } catch (e) {}
   }
 </script>
 

@@ -381,6 +381,7 @@ function blobUrl(u) {
           config.codeUrl = t[3];
           config.cacheControl = function () { return "no-store"; };
           config.devicePixelRatio = liminal ? 0.7 : 1;
+          if (liminal) config.autoSyncPersistentDataPath = true;
           script.src = URL.createObjectURL(new Blob([t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)")], { type: "text/javascript" }));
           document.body.appendChild(script);
         }).catch(function (e) { alert("Could not load the game: " + e.message); });
@@ -782,7 +783,7 @@ function blobUrl(u) {
         const PORTALGUN_REF = "149243e575d8e221a14b349cea38769dae24c134";
         const FFN_REF = "c056cb3e95c96d127a1c34e4542405ebe5bfacec";
         const WTD_REF = "aa17063";
-        const LIMINAL_REF = "7681fcb7da53299e6403ac9d7bfb65f77eff02e6";
+        const LIMINAL_REF = "7ef43de125535d80c376642241a9a3de9da33ddb";
         const PDAY_REF = "83951c7c6bf913634100e4f078ce08824ba702e1";
         const GMODS_REF = "4738f487ad299365b8889b504c59d9b14e10bf5a";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")

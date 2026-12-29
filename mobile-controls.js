@@ -12,7 +12,8 @@
     KeyW: ["w", 87], KeyA: ["a", 65], KeyS: ["s", 83], KeyD: ["d", 68], KeyE: ["e", 69], KeyQ: ["q", 81], KeyC: ["c", 67],
     ArrowUp: ["ArrowUp", 38], ArrowDown: ["ArrowDown", 40], ArrowLeft: ["ArrowLeft", 37], ArrowRight: ["ArrowRight", 39],
     Space: [" ", 32], ShiftLeft: ["Shift", 16], Escape: ["Escape", 27], Enter: ["Enter", 13],
-    KeyR: ["r", 82], KeyV: ["v", 86], Digit1: ["1", 49], Digit2: ["2", 50], Digit3: ["3", 51], Digit4: ["4", 52], KeyN: ["n", 78]
+    KeyR: ["r", 82], KeyV: ["v", 86], Digit1: ["1", 49], Digit2: ["2", 50], Digit3: ["3", 51], Digit4: ["4", 52], KeyN: ["n", 78],
+    Tab: ["Tab", 9], KeyB: ["b", 66], KeyX: ["x", 88], KeyG: ["g", 71], KeyF: ["f", 70]
   };
 
   var WASD = { up: "KeyW", left: "KeyA", down: "KeyS", right: "KeyD" };
@@ -42,7 +43,32 @@
     key("1", "Digit1"), key("2", "Digit2"), key("3", "Digit3"), key("4", "Digit4"), key("II", "Escape")
   ] };
 
+  var LIMINAL = { look: true, stick: WASD, fakeLock: true, size: 48, columns: 4, buttons: [
+    key("Use", "KeyE"), mouse("Place", 0), key("Shop", "Tab"), key("Run", "ShiftLeft", true),
+    key("Belt", "KeyB"), key("Build", "KeyQ"), key("Rotate", "KeyR"), key("Pick up", "KeyX"),
+    key("Doors", "KeyG"), key("Torch", "KeyF", true), key("Film", "KeyV"),
+    key("1", "Digit1"), key("2", "Digit2"), key("3", "Digit3"), key("4", "Digit4")
+  ] };
+
+  function fakeLock(win, doc) {
+    if (!win.matchMedia("(pointer: coarse)").matches) return function () {};
+    var proto = win.Element.prototype, locked = null;
+    var request = proto.requestPointerLock, exit = doc.exitPointerLock;
+    var tell = function () { doc.dispatchEvent(new win.Event("pointerlockchange", { bubbles: true })); };
+    Object.defineProperty(doc, "pointerLockElement", { configurable: true, get: function () { return locked; } });
+    proto.requestPointerLock = function () { locked = this; win.setTimeout(tell, 0); };
+    doc.exitPointerLock = function () { locked = null; win.setTimeout(tell, 0); };
+    return function () {
+      locked = null;
+      tell();
+      delete doc.pointerLockElement;
+      proto.requestPointerLock = request;
+      doc.exitPointerLock = exit;
+    };
+  }
+
   var PROFILES = {
+    LiminalLine: LIMINAL,
     DreamThreshold: DREAM,
     GModRealistic: GMOD, GamersMod: GMOD, Molcity: MOL,
     Baldi69420: BALDI, BaldiWeb: BALDI, BirthdayBash: BALDI, ClassicRemastered: BALDI, ClassicRemasteredUnlocked: BALDI,
@@ -118,6 +144,7 @@
 
   function build(frame, win, doc, profile) {
     var held = {}, off = [], shown = true;
+    if (profile.fakeLock) off.push(fakeLock(win, doc));
 
     function target() {
       var player = doc.querySelector("ruffle-player,ruffle-embed,ruffle-object");
@@ -212,10 +239,12 @@
     var cluster = doc.createElement("div");
     cluster.dataset.cluster = "1";
     cluster.style.cssText = "position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:8px;width:184px";
+    var size = profile.size || 54;
+    if (profile.columns) cluster.style.width = profile.columns * (size + 8) - 8 + "px";
     profile.buttons.forEach(function (b) {
       var el = doc.createElement("div");
       el.textContent = b.label;
-      el.style.cssText = "width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.55);box-sizing:border-box";
+      el.style.cssText = "width:" + size + "px;height:" + size + "px;text-align:center;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.55);box-sizing:border-box";
       var paint = function (on) { el.style.background = on ? "rgba(255,255,255,.45)" : "rgba(0,0,0,.45)"; };
       press(el, function () {
         if (b.wheel) {

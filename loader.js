@@ -377,12 +377,20 @@ function blobUrl(u) {
       };
       html = html.split("document.body.appendChild(script);").join("(" + bootDream.toString() + ")();");
     }
-    // The Liminal Line: the passenger AI is off while testing the add cart crash; its model takes a lot of memory.
+    // The Liminal Line: give the graphics chip a rest between passenger AI lines.
     if (/\/Gmas\/LiminalLine\//.test(url)) {
-      const noTalk = function () {
-        window.liminalTalk = { note: "ready", jobs: { length: 0, push: function () {}, shift: function () {} }, results: [] };
+      const paceTalk = function () {
+        var talk, last = 0;
+        Object.defineProperty(window, "liminalTalk", { configurable: true, get: function () { return talk; }, set: function (v) {
+          talk = v;
+          v.jobs.shift = function () {
+            if (Date.now() - last < 8000 || !this.length) return undefined;
+            last = Date.now();
+            return Array.prototype.shift.call(this);
+          };
+        } });
       };
-      html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + noTalk.toString() + ')()<\/script>'; });
+      html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + paceTalk.toString() + ')()<\/script>'; });
     }
     // The Liminal Line: Safari refuses mouse lock without a click, and Unity reports that as a crash popup.
     if (/\/Gmas\/LiminalLine\//.test(url)) {

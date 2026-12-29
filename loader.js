@@ -402,7 +402,24 @@ function blobUrl(u) {
             return asked && asked.catch ? asked.catch(function () {}) : asked;
           } catch (error) { console.warn(error); }
         };
-        window.alert = function (message) { console.warn(message); };
+        var show = function (message) {
+          var text = String(message && message.stack || message);
+          if (/pointer ?lock|requestPointerLock|NotAllowedError|SecurityError|WrongDocumentError/i.test(text)) return;
+          var box = document.getElementById("liminal-error");
+          if (!box) {
+            if (!document.body) return;
+            box = document.createElement("div");
+            box.id = "liminal-error";
+            box.style.cssText = "position:fixed;left:10px;right:10px;bottom:10px;max-height:45%;overflow:auto;z-index:2147483647;background:#200;color:#fdd;border:2px solid #f55;border-radius:8px;padding:10px;font:12px Menlo,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text";
+            document.body.appendChild(box);
+          }
+          if (box.textContent.length < 6000) box.textContent += text.slice(0, 2500) + "\n\n";
+        };
+        window.alert = function (message) { console.warn(message); show(message); };
+        window.addEventListener("error", function (e) { show(e.error || e.message); });
+        window.addEventListener("unhandledrejection", function (e) { show(e.reason); });
+        var log = console.error;
+        console.error = function () { show(Array.prototype.join.call(arguments, " ")); return log.apply(console, arguments); };
       };
       html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + calmLock.toString() + ')()<\/script>'; });
     }

@@ -355,9 +355,19 @@ function blobUrl(u) {
           bytes.set([0x00, 0x41, 0x00, 0x0f], at);
           bytes[at + 55] = 0x0b;
         };
+        var lightCarts = function (buffer) {
+          var was = [0x43, 0xae, 0x47, 0xe1, 0x3d, 0x41, 0x01, 0x41, 0x00, 0x10], bytes = new Uint8Array(buffer), found = [];
+          for (var i = bytes.indexOf(0x43); i >= 0; i = bytes.indexOf(0x43, i + 1)) {
+            var j = 1;
+            while (j < was.length && bytes[i + j] === was[j]) j++;
+            if (j === was.length) found.push(i);
+          }
+          if (found.length === 1) new DataView(buffer).setFloat32(found[0] + 1, 0.34, true);
+          else console.warn("cart patch skipped", found.length);
+        };
         var unzip = function (u, type) {
           return get(u).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); })
-            .then(function (b) { if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
+            .then(function (b) { if (u === config.codeUrl && /LiminalLine/.test(u)) lightCarts(b); if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
         };
         Promise.all([
           get(loaderUrl).then(function (r) { return r.text(); }),

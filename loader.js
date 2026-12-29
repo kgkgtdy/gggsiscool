@@ -425,9 +425,6 @@ function blobUrl(u) {
       };
       html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + showErrors.toString() + ')()<\/script>'; });
     }
-    if (/\/Gmas\/LiminalLine\//.test(url)) {
-      html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>window.liminalTalk={note:"ready",jobs:[],results:[]}<\/script>'; });
-    }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
     if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|LiminalLine|ffnkaeskjfhjsjhfas)\//.test(url)) {
       html = html.replace("</head>", "<style>html,body{width:100%;height:100%;overflow:hidden;background:#000}" +

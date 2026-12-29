@@ -346,33 +346,18 @@ function blobUrl(u) {
       html = html.split("script.src = loaderUrl;").join("");
       const bootDream = function () {
         var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r; }); };
+        // The Liminal Line's custom font draws nothing on the web, so its creator returns null and the labels use the built-in font.
         var fixFont = function (buffer) {
-          var bytes = new Uint8Array(buffer), view = new DataView(buffer);
-          var find = function (list, from) {
-            for (var i = bytes.indexOf(list[0], from); i >= 0; i = bytes.indexOf(list[0], i + 1)) {
-              var n = 1;
-              while (n < list.length && bytes[i + n] === list[n]) n++;
-              if (n === list.length) return i;
-            }
-            return -1;
-          };
-          var code = function (s) { return Array.from(s, function (c) { return c.charCodeAt(0); }); };
-          var meta = find([0xaf, 0x1b, 0xb1, 0xfa], 0);
-          var at = find(code("Train is hereTrebuchet MS"), meta);
-          if (meta < 0 || at < 0) return buffer;
-          var table = meta + view.getInt32(meta + 8, true), count = view.getInt32(meta + 16, true);
-          var want = at + 13 - meta - view.getInt32(meta + 20, true);
-          for (var k = 0; k < count; k++) {
-            if (view.getInt32(table + 4 * k, true) !== want) continue;
-            view.setInt32(table + 4 * k, want - 3, true);
-            bytes.set(code("Train hereLiberation Sans"), at);
-            break;
-          }
-          return buffer;
+          var at = 1851109, was = "0041b2959d012d00004504404188e0f00010d80f41b2959d0141013a00000b4188e0f00028020010e10c220220002001200110d23620020b", bytes = new Uint8Array(buffer, 0, buffer.byteLength);
+          if (bytes.length < at + 56) return;
+          for (var i = 0; i < 56; i++) if (bytes[at + i] !== parseInt(was.substr(2 * i, 2), 16)) return;
+          bytes.fill(1, at, at + 56);
+          bytes.set([0x00, 0x41, 0x00, 0x0f], at);
+          bytes[at + 55] = 0x0b;
         };
         var unzip = function (u, type) {
           return get(u).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); })
-            .then(function (b) { if (u === config.dataUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
+            .then(function (b) { if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
         };
         Promise.all([
           get(loaderUrl).then(function (r) { return r.text(); }),

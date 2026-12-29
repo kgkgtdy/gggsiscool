@@ -432,6 +432,159 @@ function blobUrl(u) {
         console.error = function () { show(Array.prototype.join.call(arguments, " ")); return log.apply(console, arguments); };
       };
       html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + calmLock.toString() + ')()<\/script>'; });
+      const liminalNet = function () {
+        var URLS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+        var enc = new TextEncoder(), dec = new TextDecoder();
+        var me = Array.from(crypto.getRandomValues(new Uint8Array(6)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+        var socks = [], room = "", role = "off", seq = 0, inbox = [], peers = {}, ping = 0, found = false;
+        var button, panel, nameIn, codeIn, info, lobby, inside, codeBox;
+        function str(s) { var b = enc.encode(s); return [b.length >> 8, b.length & 255].concat(Array.from(b)); }
+        function packet(head, body) {
+          var n = body.length, left = n, len = [];
+          do { var d = left % 128; left = Math.floor(left / 128); len.push(left ? d | 128 : d); } while (left);
+          var out = new Uint8Array(1 + len.length + n);
+          out.set([head].concat(len)); out.set(body, 1 + len.length);
+          return out;
+        }
+        function myName() { return (nameIn && nameIn.value || "").replace(/[\t\n<>]/g, "").trim().slice(0, 14) || "Rider " + me.slice(0, 3); }
+        function publish(o) {
+          if (!room) return;
+          o.i = me; o.n = myName(); o.q = ++seq;
+          var p = packet(0x30, str(room + "/" + me).concat(Array.from(enc.encode(JSON.stringify(o)))));
+          socks.forEach(function (s) { if (s.up) s.ws.send(p); });
+        }
+        function push(from, name, data) {
+          var kind = data.charAt(0);
+          if (from !== "!" && (kind === "S" || kind === "P" || kind === "W" || kind === "T")) {
+            inbox = inbox.filter(function (m) { return !(m.from === from && m.kind === kind); });
+          }
+          inbox.push({ from: from, kind: kind, text: from + "\t" + name + "\t" + data });
+          if (inbox.length > 300) inbox.shift();
+        }
+        function receive(m) {
+          if (!m || m.i === me || typeof m.i !== "string" || !/^[0-9a-f]{12}$/.test(m.i)) return;
+          var peer = peers[m.i] || (peers[m.i] = { seen: {}, order: [], last: {} });
+          if (m.bye) { delete peers[m.i]; push("!", "", "bye\t" + m.i); paint(); return; }
+          if (typeof m.d !== "string" || peer.seen[m.q]) return;
+          peer.seen[m.q] = 1; peer.order.push(m.q);
+          if (peer.order.length > 400) delete peer.seen[peer.order.shift()];
+          var kind = m.d.charAt(0);
+          if (kind === "S" || kind === "P" || kind === "W" || kind === "T") {
+            if (m.q < (peer.last[kind] || 0)) return;
+            peer.last[kind] = m.q;
+          }
+          peer.at = Date.now();
+          if (kind === "W") found = true;
+          push(m.i, String(m.n || "Rider").replace(/[\t\n<>]/g, "").slice(0, 14), m.d);
+          paint();
+        }
+        function open(i) {
+          var s = { up: false, buf: new Uint8Array(0), dead: false, ws: new WebSocket(URLS[i], "mqtt") };
+          socks[i] = s; s.ws.binaryType = "arraybuffer";
+          s.ws.onopen = function () { s.ws.send(packet(0x10, str("MQTT").concat([4, 2, 0, 60], str("ll" + me + i)))); };
+          s.ws.onclose = function () { s.up = false; paint(); if (!s.dead) setTimeout(function () { if (!s.dead && socks[i] === s) open(i); }, 3000); };
+          s.ws.onmessage = function (e) {
+            var a = new Uint8Array(e.data), b = new Uint8Array(s.buf.length + a.length);
+            b.set(s.buf); b.set(a, s.buf.length); s.buf = b;
+            for (;;) {
+              var n = 0, mul = 1, j = 1, d;
+              do { if (j >= s.buf.length) return; d = s.buf[j++]; n += (d & 127) * mul; mul *= 128; } while (d & 128 && j < 5);
+              if (n > 262144) { s.ws.close(); return; }
+              if (s.buf.length < j + n) return;
+              var type = s.buf[0] >> 4, body = s.buf.subarray(j, j + n);
+              if (type === 2 && body[1] === 0) { s.ws.send(packet(0x82, [0, 1].concat(str(room + "/+"), [0]))); s.up = true; paint(); }
+              else if (type === 3) {
+                var skip = body[0] << 8 | body[1];
+                try { receive(JSON.parse(dec.decode(body.subarray(2 + skip)))); } catch (error) {}
+              }
+              s.buf = s.buf.slice(j + n);
+            }
+          };
+        }
+        function leave() {
+          if (!room) return;
+          publish({ bye: 1 });
+          socks.forEach(function (s) { s.dead = true; s.ws.close(); });
+          socks = []; room = ""; role = "off"; peers = {}; inbox = []; found = false;
+          clearInterval(ping);
+          push("!", "", "off");
+          paint();
+        }
+        function enter(code, as) {
+          leave();
+          inbox = [];
+          role = as; room = "gggs/liminal/v1/" + code; codeBox.textContent = code;
+          try { localStorage.setItem("gggs-liminal-name", nameIn.value); } catch (error) {}
+          push("!", "", as);
+          open(0); open(1);
+          ping = setInterval(function () { socks.forEach(function (s) { if (s.up) s.ws.send(new Uint8Array([0xc0, 0])); }); }, 25000);
+          paint();
+        }
+        function paint() {
+          if (!panel) return;
+          var now = Date.now(), count = Object.keys(peers).filter(function (k) { return now - peers[k].at < 12000; }).length;
+          var up = socks.some(function (s) { return s.up; });
+          lobby.style.display = room ? "none" : "";
+          inside.style.display = room ? "" : "none";
+          button.textContent = room ? "👥 " + (count + 1) : "👥 Multiplayer";
+          if (!room) return;
+          info.textContent = !up ? "Connecting..." : role === "host" ? "Your train. Friends here: " + count + ". Keep this tab open and visible." :
+            found ? "You are on your friend's train." : "Looking for that room...";
+        }
+        function make(tag, parent, text, css) {
+          var el = document.createElement(tag);
+          if (text) el.textContent = text;
+          el.style.cssText = css || "";
+          parent.appendChild(el);
+          return el;
+        }
+        function toggle(show) {
+          panel.style.display = show ? "" : "none";
+          if (show && document.exitPointerLock) document.exitPointerLock();
+        }
+        function build() {
+          var btn = "display:block;width:100%;margin-top:8px;padding:9px;border:0;border-radius:6px;color:#14100a;background:#ffb53a;font:700 14px Georgia,serif;cursor:pointer";
+          var box = "display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:8px;border-radius:6px;border:1px solid #6b5a35;background:#0d0b07;color:#ffe9bd;font:14px Georgia,serif";
+          button = make("button", document.body, "👥 Multiplayer", "position:fixed;right:10px;top:10px;z-index:2147483647;padding:7px 12px;border-radius:8px;border:1px solid #6b5a35;background:rgba(10,8,4,.75);color:#ffd36b;font:700 13px Georgia,serif;cursor:pointer");
+          panel = make("div", document.body, "", "position:fixed;right:10px;top:52px;z-index:2147483647;width:230px;padding:12px;border-radius:10px;border:1px solid #6b5a35;background:rgba(18,14,8,.95);color:#ffe9bd;font:13px Georgia,serif;display:none");
+          make("div", panel, "Ride together", "font:700 16px Georgia,serif;color:#ffb53a");
+          nameIn = make("input", panel, "", box); nameIn.placeholder = "Your name"; nameIn.maxLength = 14;
+          try { nameIn.value = localStorage.getItem("gggs-liminal-name") || ""; } catch (error) {}
+          lobby = make("div", panel);
+          make("button", lobby, "Create a room", btn).onclick = function () {
+            var letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            enter(Array.from(crypto.getRandomValues(new Uint8Array(6)), function (b) { return letters[b % 32]; }).join(""), "host");
+          };
+          codeIn = make("input", lobby, "", box); codeIn.placeholder = "Room code"; codeIn.maxLength = 6; codeIn.style.textTransform = "uppercase";
+          make("button", lobby, "Join", btn).onclick = join;
+          inside = make("div", panel, "", "display:none");
+          codeBox = make("div", inside, "", "margin-top:8px;font:700 26px Menlo,monospace;letter-spacing:3px;color:#8dff9a;text-align:center;user-select:text;-webkit-user-select:text");
+          info = make("div", inside, "", "margin-top:6px;line-height:1.35");
+          make("button", inside, "Leave room", btn).onclick = leave;
+          button.onclick = function () { toggle(panel.style.display === "none"); };
+          paint();
+          setInterval(paint, 2000);
+        }
+        function join() {
+          var code = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (code.length === 6) enter(code, "join"); else codeIn.value = "";
+        }
+        ["keydown", "keyup", "keypress"].forEach(function (type) {
+          window.addEventListener(type, function (e) {
+            if (e.target && e.target.tagName === "INPUT" && panel && panel.contains(e.target)) {
+              e.stopImmediatePropagation();
+              if (type === "keydown" && e.key === "Enter" && e.target === codeIn) join();
+              if (type === "keydown" && e.key === "Escape") toggle(false);
+            } else if (panel && type === "keydown" && e.code === "KeyM" && !e.repeat) toggle(panel.style.display === "none");
+          }, true);
+        });
+        window.addEventListener("pagehide", leave);
+        window.liminalNet = {
+          send: function (data) { publish({ d: data }); },
+          take: function () { if (!panel && document.body) build(); var m = inbox.shift(); return m ? m.text : ""; }
+        };
+      };
+      html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + liminalNet.toString() + ')()<\/script>'; });
     }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
     if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|LiminalLine|ffnkaeskjfhjsjhfas)\//.test(url)) {

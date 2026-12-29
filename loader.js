@@ -619,6 +619,7 @@ function blobUrl(u) {
         const FFN_REF = "c056cb3e95c96d127a1c34e4542405ebe5bfacec";
         const WTD_REF = "aa17063";
         const LIMINAL_REF = "d32755595f06822512c2c29643ffd4fad721c3ed";
+        const PDAY_REF = "42f033dc6563a17cd7ee4223e27a547fce2f89d6";
         const GMODS_REF = "4738f487ad299365b8889b504c59d9b14e10bf5a";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
@@ -628,6 +629,7 @@ function blobUrl(u) {
           .replace("/GmasGggs/main/Gmas/ItsAllGoneRealistic/", "/GmasGggs/" + IAGR_REF + "/Gmas/ItsAllGoneRealistic/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1Realistic/", "/GmasGggs2/" + N67R_REF + "/Gmas/67Plus1Minus1Realistic/")
           .replace("/GmasGggs2/main/Gmas/BaldiPortalGun/", "/GmasGggs2/" + PORTALGUN_REF + "/Gmas/BaldiPortalGun/")
+          .replace("/GmasGggs/main/Gmas/PrincipalsDay/", "/GmasGggs/" + PDAY_REF + "/Gmas/PrincipalsDay/")
           .replace("/GmasGggs/main/Gmas/GamersMod/", "/GmasGggs/" + GMODS_REF + "/Gmas/GamersMod/")
           .replace("/GmasGggs2/main/Gmas/ffnkaeskjfhjsjhfas/", "/GmasGggs2/" + FFN_REF + "/Gmas/ffnkaeskjfhjsjhfas/")
           .replace("/GmasGggs2/main/Gmas/WhatTheDogDoin/", "/GmasGggs2/" + WTD_REF + "/Gmas/WhatTheDogDoin/")

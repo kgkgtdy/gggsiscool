@@ -807,7 +807,7 @@ function blobUrl(u) {
         const N67R_REF = "1ea8f9f9a5462f31e8fe45221c4a3c5119f3e0df";
         const PORTALGUN_REF = "149243e575d8e221a14b349cea38769dae24c134";
         const FFN_REF = "c056cb3e95c96d127a1c34e4542405ebe5bfacec";
-        const WTD_REF = "aa17063";
+        const WTD_REF = "677f339";
         const BALDI99_REF = "3d0a260ec26303e5a8eda8277deddad2ea76115d";
         const LIMINAL_REF = "c20dc58682cc481b12fde1b36382c4c790632b42";
         const PDAY_REF = "83951c7c6bf913634100e4f078ce08824ba702e1";

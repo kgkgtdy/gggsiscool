@@ -934,7 +934,7 @@ const titles = {
   "gggs://apps/notes": "Notes",
   "gggs://apps/focus": "Focus Timer",
   "gggs://apps/mateo": "Who Was Mateo O Algo?",
-  "gggs://apps/blender": "Blender"
+  [`gggs://${gamse2}/blender`]: "Blender"
 };
 
 
@@ -1421,7 +1421,14 @@ const catalog = [
     category: gamse2,
     image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/3d0a260ec26303e5a8eda8277deddad2ea76115d/Gmas/Baldi1999/card.jpg"
   },
-  
+
+    {
+    title: "Blender",
+    description: "The real Blender 3D modeling app. About 65 MB, needs WebGPU.",
+    route: `gggs://${gamse2}/blender`,
+    category: gamse2,
+    image: new URL("apps/blender/card.svg", document.baseURI).href
+  },
 
 {
   title: "about:blank",
@@ -1457,15 +1464,6 @@ const catalog = [
         category: "apps",
         artClass: "",
         artLabel: "Mateo"
-      },
-      {
-        title: "Blender",
-        description: "The real Blender 3D modeling app. Opens in a new tab, about 65 MB, needs Chrome or Edge.",
-        route: "gggs://apps/blender",
-        category: "apps",
-        action: "open-blender",
-        artClass: "",
-        artLabel: "Blender"
       }
     ];
 
@@ -1607,9 +1605,43 @@ if (kicker === "Goo Goo Gaga Santa") {
       return content;
     }
 
-function openBlender() {
-  const win = window.open(new URL("apps/blender/blender.svg", document.baseURI).href, "_blank");
-  if (!win) window.alert("The new tab was blocked. Allow pop-ups to open it.");
+async function openBlenderIn(tab) {
+  const note = document.createElement("p");
+  note.textContent = "Starting Blender...";
+  note.style.padding = "24px";
+  tab.view.append(note);
+  let frame = null;
+  const previousStyle = tab.view.getAttribute("style");
+  tab.cleanup = () => {
+    note.remove();
+    if (frame) frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  try {
+    if (!navigator.serviceWorker) throw new Error("This browser blocks service workers here.");
+    if (!navigator.gpu) throw new Error("Blender needs WebGPU. Update this browser.");
+    await navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href, { updateViaCache: "none" });
+    await navigator.serviceWorker.ready;
+    if (!window.crossOriginIsolated) {
+      if (/[?&]blender=1/.test(window.top.location.search)) throw new Error("This browser would not switch on cross-origin isolation.");
+      window.top.location.replace(new URL("index.svg?blender=1", document.baseURI).href);
+      return;
+    }
+    frame = document.createElement("iframe");
+    frame.className = "game-frame";
+    frame.title = "Blender";
+    frame.allow = "cross-origin-isolated; fullscreen; clipboard-read; clipboard-write";
+    frame.allowFullscreen = true;
+    frame.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0;display:block";
+    frame.setAttribute("src", new URL("apps/blender/app.html", document.baseURI).href);
+    tab.view.style.position = "relative";
+    tab.view.style.overflow = "hidden";
+    note.remove();
+    tab.view.append(frame);
+  } catch (err) {
+    note.textContent = "Blender could not start here. " + err.message + " Open GGGS from its normal link, not about:blank.";
+  }
 }
 
 function openGggsApp() {
@@ -1905,10 +1937,6 @@ card.addEventListener("click", () => {
     openGggsApp();
     return;
   }
-  if (item.action === "open-blender") {
-    openBlender();
-    return;
-  }
         const existing = tabs.find(
           (tab) => currentRoute(tab) === item.route
         );
@@ -1956,6 +1984,11 @@ card.addEventListener("click", () => {
 
             const route = currentRoute(tab);
             if (tab.lastRecorded !== route) { tab.lastRecorded = route; recordPlay(route); }
+
+if (route === `gggs://${gamse2}/blender`) {
+  openBlenderIn(tab);
+  return;
+}
 
 if (route === `gggs://${gamse2}/2048`) {
   const previousStyle = tab.view.getAttribute("style");
@@ -4409,17 +4442,6 @@ frame.setAttribute(
         return;
       }
 
-      if (route === "gggs://apps/blender") {
-        const content = pageHeader("3D Modeling", "Blender", "The real Blender app. It opens in its own tab.");
-        const open = document.createElement("button");
-        open.type = "button";
-        open.textContent = "Open Blender";
-        open.addEventListener("click", openBlender);
-        content.append(open);
-        tab.view.append(content);
-        return;
-      }
-
       if (route === "gggs://apps/mateo") {
         const content = pageHeader(
           "A Bobblehead Biography",
@@ -5033,6 +5055,9 @@ addGrid(content, landingItems);
     openTab("gggs://landing");
 openTab(`gggs://${gamse2}`, false);
     openTab("gggs://apps", false);
+    try {
+      if (/[?&]blender=1/.test(window.top.location.search)) openTab(`gggs://${gamse2}/blender`);
+    } catch (e) {}
   }
 </script>
 

@@ -365,9 +365,34 @@ function blobUrl(u) {
           if (found.length === 1) new DataView(buffer).setFloat32(found[0] + 1, 0.34, true);
           else console.warn("cart patch skipped", found.length);
         };
+        // The Liminal Line: furniture and tunnels are cut into very small triangles for lighting, which runs the web build
+        // out of memory. Make those cuts bigger.
+        var slimLight = function (buffer) {
+          var bytes = new Uint8Array(buffer), view = new DataView(buffer);
+          var find = function (edge, room, call) {
+            var was = [0x43, 0, 0, 0, 0, 0x41, room, 0x41, 0x00, 0x10].concat(call), found = [];
+            var f = new DataView(new ArrayBuffer(4));
+            f.setFloat32(0, edge, true);
+            for (var k = 0; k < 4; k++) was[1 + k] = f.getUint8(k);
+            for (var i = bytes.indexOf(0x43); i >= 0; i = bytes.indexOf(0x43, i + 1)) {
+              var j = 1;
+              while (j < was.length && bytes[i + j] === was[j]) j++;
+              if (j === was.length) found.push(i);
+            }
+            return found;
+          };
+          var furniture = find(0.09, 1, []);
+          if (furniture.length !== 1) { console.warn("light patch skipped", furniture.length); return; }
+          var call = [], at = furniture[0] + 10;
+          do { call.push(bytes[at]); } while (bytes[at++] & 0x80);
+          var tunnels = find(0.55, 0, call);
+          view.setFloat32(furniture[0] + 1, 0.3, true);
+          if (tunnels.length === 2) tunnels.forEach(function (i) { view.setFloat32(i + 1, 0.85, true); });
+          else console.warn("tunnel patch skipped", tunnels.length);
+        };
         var unzip = function (u, type) {
           return get(u).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); })
-            .then(function (b) { if (u === config.codeUrl && /LiminalLine/.test(u)) lightCarts(b); if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
+            .then(function (b) { if (u === config.codeUrl && /LiminalLine/.test(u)) { lightCarts(b); slimLight(b); } if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
         };
         Promise.all([
           get(loaderUrl).then(function (r) { return r.text(); }),

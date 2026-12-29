@@ -933,7 +933,8 @@ const titles = {
   [`gggs://${gamse2}/flappy-bird`]: "Flappy Bird",
   "gggs://apps/notes": "Notes",
   "gggs://apps/focus": "Focus Timer",
-  "gggs://apps/mateo": "Who Was Mateo O Algo?"
+  "gggs://apps/mateo": "Who Was Mateo O Algo?",
+  "gggs://apps/blender": "Blender"
 };
 
 
@@ -1456,6 +1457,15 @@ const catalog = [
         category: "apps",
         artClass: "",
         artLabel: "Mateo"
+      },
+      {
+        title: "Blender",
+        description: "The real Blender 3D modeling app. Opens in a new tab, about 65 MB, needs Chrome or Edge.",
+        route: "gggs://apps/blender",
+        category: "apps",
+        action: "open-blender",
+        artClass: "",
+        artLabel: "Blender"
       }
     ];
 
@@ -1596,6 +1606,11 @@ if (kicker === "Goo Goo Gaga Santa") {
       content.append(eyebrow, title, copy);
       return content;
     }
+
+function openBlender() {
+  const win = window.open(new URL("apps/blender/blender.svg", document.baseURI).href, "_blank");
+  if (!win) window.alert("The new tab was blocked. Allow pop-ups to open it.");
+}
 
 function openGggsApp() {
   const win = window.open("about:blank", "_blank");
@@ -1888,6 +1903,10 @@ card.addEventListener("click", () => {
   }
   if (item.action === "open-gggs") {
     openGggsApp();
+    return;
+  }
+  if (item.action === "open-blender") {
+    openBlender();
     return;
   }
         const existing = tabs.find(
@@ -4386,6 +4405,17 @@ frame.setAttribute(
         });
 
         content.append(editor);
+        tab.view.append(content);
+        return;
+      }
+
+      if (route === "gggs://apps/blender") {
+        const content = pageHeader("3D Modeling", "Blender", "The real Blender app. It opens in its own tab.");
+        const open = document.createElement("button");
+        open.type = "button";
+        open.textContent = "Open Blender";
+        open.addEventListener("click", openBlender);
+        content.append(open);
         tab.view.append(content);
         return;
       }

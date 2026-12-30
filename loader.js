@@ -671,6 +671,9 @@ function blobUrl(u) {
         "#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}" +
         "#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>");
     }
+    if (/\/Gmas\/GModStudio\//.test(url)) {
+      html = html.replace("<head>", "<head><script>(function(){var ce=document.createElement.bind(document),d=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');document.createElement=function(t){var e=ce.apply(document,arguments);if(String(t).toLowerCase()==='script'){Object.defineProperty(e,'src',{configurable:true,get:function(){return d.get.call(this)},set:function(v){var s=this,u=new URL(v,document.baseURI).href;fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){d.set.call(s,URL.createObjectURL(new Blob([x],{type:'text/javascript'})))}).catch(function(){if(s.onerror)s.onerror(new Event('error'))})}})}return e}})()<\/script>");
+    }
     // HexGL reads pixels from its track images, so they must load in CORS mode inside a game frame, and the url()
     // links in its stylesheets need the real folder. Both happen in memory; the game files stay unchanged.
     if (/\/Gmas\/HexGL\//.test(url)) {
@@ -862,6 +865,7 @@ function blobUrl(u) {
         const FFN_REF = "c056cb3e95c96d127a1c34e4542405ebe5bfacec";
         const WTD_REF = "677f339";
         const BALDI99_REF = "3d0a260ec26303e5a8eda8277deddad2ea76115d";
+        const GMS_REF = "cd5bdba9e992f40f17beba40c9585287a45d9093";
         const LIMINAL_REF = "bbb3e7f06440aca6629b97f993cc5bfe08c01d6d";
         const PDAY_REF = "83951c7c6bf913634100e4f078ce08824ba702e1";
         const GMODS_REF = "35485e20d65f860f6690f9094ffdff84f9a3495e";
@@ -877,6 +881,7 @@ function blobUrl(u) {
           .replace("/GmasGggs/main/Gmas/GamersMod/", "/GmasGggs/" + GMODS_REF + "/Gmas/GamersMod/")
           .replace("/GmasGggs2/main/Gmas/ffnkaeskjfhjsjhfas/", "/GmasGggs2/" + FFN_REF + "/Gmas/ffnkaeskjfhjsjhfas/")
           .replace("/GmasGggs2/main/Gmas/WhatTheDogDoin/", "/GmasGggs2/" + WTD_REF + "/Gmas/WhatTheDogDoin/")
+          .replace("/GmasGggs2/main/Gmas/GModStudio/", "/GmasGggs2/" + GMS_REF + "/Gmas/GModStudio/")
           .replace("/GmasGggs2/main/Gmas/Baldi1999/", "/GmasGggs2/" + BALDI99_REF + "/Gmas/Baldi1999/")
           .replace("/GmasGggs2/main/Gmas/LiminalLine/", "/GmasGggs2/" + LIMINAL_REF + "/Gmas/LiminalLine/"))
           .then((html) => {

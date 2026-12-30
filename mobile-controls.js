@@ -12,7 +12,7 @@
     KeyW: ["w", 87], KeyA: ["a", 65], KeyS: ["s", 83], KeyD: ["d", 68], KeyE: ["e", 69], KeyQ: ["q", 81], KeyC: ["c", 67],
     ArrowUp: ["ArrowUp", 38], ArrowDown: ["ArrowDown", 40], ArrowLeft: ["ArrowLeft", 37], ArrowRight: ["ArrowRight", 39],
     Space: [" ", 32], ShiftLeft: ["Shift", 16], Escape: ["Escape", 27], Enter: ["Enter", 13],
-    KeyR: ["r", 82], KeyV: ["v", 86], Digit1: ["1", 49], Digit2: ["2", 50], Digit3: ["3", 51], Digit4: ["4", 52], KeyN: ["n", 78], KeyJ: ["j", 74],
+    KeyR: ["r", 82], KeyV: ["v", 86], Digit1: ["1", 49], Digit2: ["2", 50], Digit3: ["3", 51], Digit4: ["4", 52], KeyL: ["l", 76], KeyN: ["n", 78], KeyJ: ["j", 74],
     Tab: ["Tab", 9], KeyB: ["b", 66], KeyX: ["x", 88], KeyG: ["g", 71], KeyF: ["f", 70]
   };
 
@@ -46,7 +46,7 @@
   var LIMINAL = { look: true, stick: WASD, fakeLock: true, size: 48, columns: 4, buttons: [
     key("Use", "KeyE"), mouse("Place", 0), key("Shop", "Tab"), key("Run", "ShiftLeft", true),
     key("Belt", "KeyB"), key("Build", "KeyQ"), key("Rotate", "KeyR"), key("Pick up", "KeyX"),
-    key("Doors", "KeyG"), key("Torch", "KeyF", true), key("Film", "KeyV"), key("Quests", "KeyJ"),
+    key("Doors", "KeyG"), key("Torch", "KeyF", true), key("Film", "KeyV"), key("Quests", "KeyJ"), key("Builder", "KeyL"),
     key("1", "Digit1"), key("2", "Digit2"), key("3", "Digit3"), key("4", "Digit4")
   ] };
 

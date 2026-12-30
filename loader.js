@@ -864,7 +864,7 @@ function blobUrl(u) {
         const BALDI99_REF = "3d0a260ec26303e5a8eda8277deddad2ea76115d";
         const LIMINAL_REF = "bbb3e7f06440aca6629b97f993cc5bfe08c01d6d";
         const PDAY_REF = "83951c7c6bf913634100e4f078ce08824ba702e1";
-        const GMODS_REF = "c436af6a5f591515869c6059dc66de91a924e9c0";
+        const GMODS_REF = "f244f55d402902f1d195cb4337fed50cc5d88d3c";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")
           .replace("/GmasGggs2/main/Gmas/67Plus1Minus1/", "/GmasGggs2/" + N67_REF + "/Gmas/67Plus1Minus1/")
           .replace("/GmasGggs2/main/Gmas/DreamThreshold/", "/GmasGggs2/" + DREAM_REF + "/Gmas/DreamThreshold/")

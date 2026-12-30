@@ -809,7 +809,7 @@ function blobUrl(u) {
         const FFN_REF = "c056cb3e95c96d127a1c34e4542405ebe5bfacec";
         const WTD_REF = "677f339";
         const BALDI99_REF = "3d0a260ec26303e5a8eda8277deddad2ea76115d";
-        const LIMINAL_REF = "e4c69f709de5504b73d56dd7f0ada7907bed7cb9";
+        const LIMINAL_REF = "3c65921cc1306d56166790383f6cb8910b55fcaa";
         const PDAY_REF = "83951c7c6bf913634100e4f078ce08824ba702e1";
         const GMODS_REF = "4738f487ad299365b8889b504c59d9b14e10bf5a";
         getPage(url.replace("/GmasGggs2/main/Gmas/OSOCOXmas/", "/GmasGggs2/" + OSOCO_REF + "/Gmas/OSOCOXmas/")

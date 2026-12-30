@@ -1432,18 +1432,18 @@ const catalog = [
     image: new URL("apps/blender/card.svg", document.baseURI).href
   },
   {
-    title: "Eaglercraft 1.15.2",
-    description: "Minecraft 1.15.2 in your browser.",
-    route: `gggs://${gamse2}/eaglercraft`,
-    category: gamse2,
-    image: "imgs/eaglercraft-1-15-2.webp"
-  },
-  {
     title: "GMod Studio",
     description: "A map editor for Garry's Mod. Build, import and export maps in your browser.",
     route: `gggs://${gamse2}/gmod-studio`,
     category: gamse2,
     image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/cd5bdba9e992f40f17beba40c9585287a45d9093/Gmas/GModStudio/card.jpg"
+  },
+  {
+    title: "Eaglercraft 1.15.2",
+    description: "Minecraft 1.15.2 in your browser.",
+    route: `gggs://${gamse2}/eaglercraft`,
+    category: gamse2,
+    image: "imgs/eaglercraft-1-15-2.webp"
   },
 
 {
@@ -3491,7 +3491,7 @@ if (route === `gggs://${gamse2}/eaglercraft`) {
     frame.focus();
   }, { once: true });
 
-  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/34494da026636057c2d5c18fe0306d6ed955fa89/Gmas/Eaglercraft/1.15.2/wasm/index.html";
+  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/Eaglercraft/1.15.2/wasm/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

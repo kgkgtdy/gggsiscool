@@ -390,9 +390,31 @@ function blobUrl(u) {
           if (tunnels.length === 2) tunnels.forEach(function (i) { view.setFloat32(i + 1, 0.85, true); });
           else console.warn("tunnel patch skipped", tunnels.length);
         };
+        var randomStops = function (buffer) {
+          var was = [0x41, 0x01, 0x3a, 0x00, 0x00, 0x41, 0xea, 0x00, 0x0f, 0x0b], bytes = new Uint8Array(buffer), found = [];
+          for (var i = bytes.indexOf(0x41); i >= 0; i = bytes.indexOf(0x41, i + 1)) {
+            var j = 1;
+            while (j < was.length && bytes[i + j] === was[j]) j++;
+            if (j === was.length) found.push(i);
+          }
+          if (found.length === 1) bytes.fill(0x01, found[0] + 5, found[0] + 9);
+          var find = function (seq, from, step) {
+            for (var i = from; i >= 0 && i < bytes.length; i += step) {
+              var j = 0;
+              while (j < seq.length && bytes[i + j] === seq[j]) j++;
+              if (j === seq.length) return i;
+            }
+            return -1;
+          };
+          var airport = [0x42, 0x80, 0x80, 0xe0, 0x9c, 0x84, 0x0d];
+          var mark = find(airport, 0, 1);
+          if (mark < 0 || find(airport, mark + 1, 1) >= 0) return;
+          var from = find([0x20, 0x00, 0x28, 0x02, 0x18, 0x21], mark, -1), to = find([0x20, 0x00, 0x43, 0x00, 0x00, 0x7a, 0x44], mark, 1);
+          if (from >= 0 && mark - from < 40 && to > mark && to - mark < 200) bytes.fill(0x01, from, to);
+        };
         var unzip = function (u, type) {
           return get(u).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); })
-            .then(function (b) { if (u === config.codeUrl && /LiminalLine/.test(u)) { lightCarts(b); slimLight(b); } if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
+            .then(function (b) { if (u === config.codeUrl && /LiminalLine/.test(u)) { lightCarts(b); slimLight(b); randomStops(b); } if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
         };
         Promise.all([
           get(loaderUrl).then(function (r) { return r.text(); }),

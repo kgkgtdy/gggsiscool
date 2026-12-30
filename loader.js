@@ -866,6 +866,7 @@ function blobUrl(u) {
         const WTD_REF = "677f339";
         const BALDI99_REF = "3d0a260ec26303e5a8eda8277deddad2ea76115d";
         const GMS_REF = "cd5bdba9e992f40f17beba40c9585287a45d9093";
+        const EAGLER_REF = "34494da026636057c2d5c18fe0306d6ed955fa89";
         const LIMINAL_REF = "bbb3e7f06440aca6629b97f993cc5bfe08c01d6d";
         const PDAY_REF = "83951c7c6bf913634100e4f078ce08824ba702e1";
         const GMODS_REF = "35485e20d65f860f6690f9094ffdff84f9a3495e";
@@ -882,6 +883,7 @@ function blobUrl(u) {
           .replace("/GmasGggs2/main/Gmas/ffnkaeskjfhjsjhfas/", "/GmasGggs2/" + FFN_REF + "/Gmas/ffnkaeskjfhjsjhfas/")
           .replace("/GmasGggs2/main/Gmas/WhatTheDogDoin/", "/GmasGggs2/" + WTD_REF + "/Gmas/WhatTheDogDoin/")
           .replace("/GmasGggs2/main/Gmas/GModStudio/", "/GmasGggs2/" + GMS_REF + "/Gmas/GModStudio/")
+          .replace("/GmasGggs2/main/Gmas/Eaglercraft/", "/GmasGggs2/" + EAGLER_REF + "/Gmas/Eaglercraft/")
           .replace("/GmasGggs2/main/Gmas/Baldi1999/", "/GmasGggs2/" + BALDI99_REF + "/Gmas/Baldi1999/")
           .replace("/GmasGggs2/main/Gmas/LiminalLine/", "/GmasGggs2/" + LIMINAL_REF + "/Gmas/LiminalLine/"))
           .then((html) => {

@@ -412,9 +412,39 @@ function blobUrl(u) {
           var from = find([0x20, 0x00, 0x28, 0x02, 0x18, 0x21], mark, -1), to = find([0x20, 0x00, 0x43, 0x00, 0x00, 0x7a, 0x44], mark, 1);
           if (from >= 0 && mark - from < 40 && to > mark && to - mark < 200) bytes.fill(0x01, from, to);
         };
+        // The Liminal Line: room for two more carts (10 instead of 8), and your own train car is free.
+        var longTrain = function (buffer) {
+          var sites = [
+            ["01220128020c41084e0440410021", 6, "410a"],
+            ["01220128020c41084e0440200041", 6, "410a"],
+            ["85013a00c0014108410120032802", 6, "410a"],
+            ["4c1b2202200241084e1b0541010b", 6, "410a"],
+            ["41014c1b2201410848210241d0e7", 6, "410a"],
+            ["10dfa4012001410820021b220721", 6, "410a"],
+            ["003602282002410836026c200320", 6, "410a"],
+            ["01410010d44341074a0d0041d0e7", 6, "4109"],
+            ["022802002204418fce004c0440200341", 6, "41ffff7f"],
+            ["040b200220044190ce006b36020041d0", 6, "41808000"],
+            ["03480d0020054190ce0036026c200541", 6, "41808000"],
+            ["0036021020024190ce0036026c200320", 6, "41808000"]
+          ];
+          var bytes = new Uint8Array(buffer), found = [];
+          var num = function (h) { return h.match(/../g).map(function (x) { return parseInt(x, 16); }); };
+          sites.forEach(function (s) {
+            var p = num(s[0]), at = -1, n = 0;
+            for (var i = bytes.indexOf(p[0]); i >= 0 && n < 2; i = bytes.indexOf(p[0], i + 1)) {
+              var j = 1;
+              while (j < p.length && bytes[i + j] === p[j]) j++;
+              if (j === p.length) { at = i; n++; }
+            }
+            if (n === 1) found.push([at + s[1], num(s[2])]);
+          });
+          if (found.length !== sites.length) { console.warn("train patch skipped", found.length); return; }
+          found.forEach(function (f) { bytes.set(f[1], f[0]); });
+        };
         var unzip = function (u, type) {
           return get(u).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); })
-            .then(function (b) { if (u === config.codeUrl && /LiminalLine/.test(u)) { lightCarts(b); slimLight(b); randomStops(b); } if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
+            .then(function (b) { if (u === config.codeUrl && /LiminalLine/.test(u)) { lightCarts(b); slimLight(b); randomStops(b); longTrain(b); } if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
         };
         Promise.all([
           get(loaderUrl).then(function (r) { return r.text(); }),

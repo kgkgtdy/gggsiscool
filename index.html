@@ -324,6 +324,89 @@
   .card-copy { opacity: 1; }
 }
 
+.special-label,
+.special-dust { display: none; }
+@media (hover: hover) {
+  .library-card.special-card {
+    transition: transform 160ms ease, border-color 260ms ease, box-shadow 320ms ease;
+  }
+  .library-card.special-card:hover {
+    border-color: #b48cff;
+    box-shadow: 0 0 14px 2px rgba(168, 120, 255, 0.55), 0 0 34px 6px rgba(140, 90, 240, 0.3);
+  }
+  .special-label {
+    display: block;
+    position: absolute;
+    top: 9px;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    text-align: center;
+    pointer-events: none;
+    color: #f1e8ff;
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.4px;
+    text-shadow: 0 0 6px rgba(190, 140, 255, 0.95), 0 0 14px rgba(150, 90, 255, 0.8), 0 1px 3px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transform: translateY(-7px);
+    transition: opacity 320ms ease, transform 320ms ease;
+  }
+  .library-card.special-card:hover .special-label,
+  .library-card.special-card:focus-visible .special-label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .special-dust {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+  .library-card.special-card:hover .special-dust,
+  .library-card.special-card:focus-visible .special-dust {
+    opacity: 1;
+  }
+  .special-dust i {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, #d9c2ff 45%, rgba(168, 120, 255, 0) 100%);
+    box-shadow: 0 0 6px 1px rgba(180, 130, 255, 0.8);
+    opacity: 0;
+    animation-duration: var(--d);
+    animation-delay: var(--w);
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-out;
+    animation-play-state: paused;
+  }
+  .special-dust i.l { left: -4px; animation-name: gggs-dust-left; }
+  .special-dust i.r { right: -4px; animation-name: gggs-dust-right; }
+  .library-card.special-card:hover .special-dust i,
+  .library-card.special-card:focus-visible .special-dust i {
+    animation-play-state: running;
+  }
+  @keyframes gggs-dust-left {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+    20% { opacity: 0.95; }
+    100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1); }
+  }
+  @keyframes gggs-dust-right {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+    20% { opacity: 0.95; }
+    100% { opacity: 0; transform: translate(calc(var(--x) * -1), var(--y)) scale(1.1); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .special-dust { display: none !important; }
+  .special-label { transition: opacity 320ms ease; transform: none !important; }
+}
+
   .app-art {
     display: flex;
     align-items: flex-end;
@@ -1893,6 +1976,15 @@ function refreshRecommended() {
   document.querySelectorAll("section.recommended").forEach((old) => old.replaceWith(buildRecommended()));
 }
 
+const SPECIAL_GAMES = new Set([
+  "baby-musical-instruments", "ultra-rewrite-x", "its-all-gone", "gamers-mod",
+  "gmod-realistic", "its-all-gone-realistic", "67-plus-1-minus-1-realistic",
+  "the-portal-missed-my-clicky-baldi-mod", "minus-yellow-door-lock", "67-plus-1-minus-1",
+  "baldi-portal-gun", "molcity", "dream-threshold", "ffnkaeskjfhjsjhfas", "what-the-dog-doin",
+  "liminal-line", "principals-day", "baldi-1999", "gmod-studio", "ffnkaeskjfhjsjhfas-remastered",
+  "baldi-plus-0147"
+].map((slug) => `gggs://${gamse2}/${slug}`));
+
 function makeCard(item) {
       const card = document.createElement("button");
       card.type = "button";
@@ -1935,6 +2027,27 @@ function makeCard(item) {
 
       copy.append(title, description);
       card.append(copy);
+
+      if (item.route && SPECIAL_GAMES.has(item.route)) {
+        card.classList.add("special-card");
+        const label = document.createElement("span");
+        label.className = "special-label";
+        label.textContent = "GGGS-Special Game";
+        const dust = document.createElement("span");
+        dust.className = "special-dust";
+        for (let n = 0; n < 14; n++) {
+          const p = document.createElement("i");
+          p.className = n % 2 ? "r" : "l";
+          p.style.top = (8 + Math.random() * 84).toFixed(1) + "%";
+          p.style.setProperty("--s", (2 + Math.random() * 3).toFixed(1) + "px");
+          p.style.setProperty("--x", (24 + Math.random() * 46).toFixed(0) + "px");
+          p.style.setProperty("--y", (-26 + Math.random() * 34).toFixed(0) + "px");
+          p.style.setProperty("--d", (1.8 + Math.random() * 1.8).toFixed(2) + "s");
+          p.style.setProperty("--w", (-Math.random() * 3).toFixed(2) + "s");
+          dust.append(p);
+        }
+        card.append(dust, label);
+      }
 
 card.addEventListener("click", () => {
   if (item.route) { recordPlay(item.route); refreshRecommended(); }

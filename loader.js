@@ -171,9 +171,10 @@ function blobUrl(u) {
     const j = joinText.replace("var script = document.currentScript;", () => "var script = { src: " + JSON.stringify(joinUrl) + " };");
     const c = classText.replace("document.currentScript ? document.currentScript.src : location.href", () => JSON.stringify(classUrl));
     if (j === joinText || c === classText) throw new Error("Eaglercraft scripts changed; cannot load");
+    const wasmFix = "<script>(function(){var bytes=function(src){return Promise.resolve(src).then(function(r){return r.arrayBuffer()})};var cs=WebAssembly.compileStreaming,is=WebAssembly.instantiateStreaming;WebAssembly.compileStreaming=function(src,o){return bytes(src).then(function(b){return WebAssembly.compile(b,o)})};WebAssembly.instantiateStreaming=function(src,imp){return bytes(src).then(function(b){return WebAssembly.instantiate(b,imp)})};})()<\/script>";
     return html
       .replace(/<script src="join\/eagler-join\.js"><\/script>/, () => "<script>" + j + "<\/script>")
-      .replace(/<script src="classes\.js\?v=[^"]*"[^>]*><\/script>/, () => "<script>" + c + "<\/script>");
+      .replace(/<script src="classes\.js\?v=[^"]*"[^>]*><\/script>/, () => wasmFix + "<script>" + c + "<\/script>");
   }
 
   // Fetch an HTML file and point its relative links at the folder it came from.

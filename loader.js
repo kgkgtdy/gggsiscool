@@ -841,12 +841,12 @@ function blobUrl(u) {
     const isEagler = /\/Gmas\/Eaglercraft\//.test(url);
     const eaglerTag = isEagler ? "<script>(" + (function () {
       var base = document.baseURI;
-      var pending = [base + "join/eagler-join.js", base + "classes.js"];
       var originalCurrent = Object.getOwnPropertyDescriptor(Document.prototype, "currentScript").get;
       Object.defineProperty(document, "currentScript", {
         configurable: true,
         get: function () {
-          if (pending.length) return { src: pending.shift() };
+          var found = (new Error().stack || "").match(/(join\/eagler-join\.js|join\/eagler-account\.js|join\/srv-resolver\.js|classes\.js)/);
+          if (found) return { src: base + found[1] };
           return originalCurrent.call(document);
         }
       });

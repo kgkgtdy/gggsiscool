@@ -160,9 +160,26 @@ function blobUrl(u) {
     }
   }
 
+  // Eaglercraft's scripts find their own folder through document.currentScript, which is empty inside the game frame.
+  // Their text is inlined here with the folder written in (game files unchanged).
+  async function inlineEaglercraft(url, html) {
+    const abs = (p) => new URL(p, url).href;
+    const joinUrl = abs("join/eagler-join.js");
+    const classUrl = abs("classes.js");
+    const joinText = await getText(joinUrl);
+    const classText = await getText(classUrl);
+    const j = joinText.replace("var script = document.currentScript;", () => "var script = { src: " + JSON.stringify(joinUrl) + " };");
+    const c = classText.replace("document.currentScript ? document.currentScript.src : location.href", () => JSON.stringify(classUrl));
+    if (j === joinText || c === classText) throw new Error("Eaglercraft scripts changed; cannot load");
+    return html
+      .replace(/<script src="join\/eagler-join\.js"><\/script>/, () => "<script>" + j + "<\/script>")
+      .replace(/<script src="classes\.js\?v=[^"]*"[^>]*><\/script>/, () => "<script>" + c + "<\/script>");
+  }
+
   // Fetch an HTML file and point its relative links at the folder it came from.
   async function getPage(url) {
     let html = await getText(url);
+    if (/\/Gmas\/Eaglercraft\//.test(url)) html = await inlineEaglercraft(url, html);
     // It's All Gone (Baldi mod) is made of ES modules that import each other by relative path and through an
     // import map. Served as text/plain from raw.githubusercontent they cannot run, and as separate blob copies
     // their imports would break, so hand them to each other as blob URLs, in memory only (files stay unchanged).
@@ -840,16 +857,6 @@ function blobUrl(u) {
     }).toString() + ")()<\/script>" : "";
     const isEagler = /\/Gmas\/Eaglercraft\//.test(url);
     const eaglerTag = isEagler ? "<script>(" + (function () {
-      var base = document.baseURI;
-      var originalCurrent = Object.getOwnPropertyDescriptor(Document.prototype, "currentScript").get;
-      Object.defineProperty(document, "currentScript", {
-        configurable: true,
-        get: function () {
-          var found = (new Error().stack || "").match(/(join\/eagler-join\.js|join\/eagler-account\.js|join\/srv-resolver\.js|classes\.js)/);
-          if (found) return { src: base + found[1] };
-          return originalCurrent.call(document);
-        }
-      });
       var send = XMLHttpRequest.prototype.send, open = XMLHttpRequest.prototype.open;
       var SEGMENTS = 4, TOTAL = 63476056;
       XMLHttpRequest.prototype.open = function (m, u) {

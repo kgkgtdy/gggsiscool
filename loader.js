@@ -895,6 +895,7 @@ function blobUrl(u) {
       };
     }).toString() + ")()<\/script>" : "";
     const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + obbyTag + euroTag + minusBTag + etFix + slopeTag + t3Tag + eaglerTag + '<script>(' + shim.toString() + ')()<\/script>';
+    if (isEagler) html = html.replace(/src="(join\/eagler-join\.js|classes\.js\?v=[^"]*)"/g, (m, p) => 'src="' + new URL(p, url).href + '"');
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;

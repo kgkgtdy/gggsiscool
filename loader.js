@@ -844,6 +844,7 @@ function blobUrl(u) {
       const url = new URL(value, document.baseURI).href;
       if (/[?&]gggsPlayer=1/.test(url)) {
         lock(this);
+        this.dataset.gggsGame = "Build";
         // The Baldi player is index.html again, with a flag instead of a ?query.
         getPage(BASE + "index.html")
           .then((html) => { this.srcdoc = "<script>window.GGGS_PLAYER=true<\/script>" + html; })

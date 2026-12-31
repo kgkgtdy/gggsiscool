@@ -923,6 +923,7 @@ const titles = {
   [`gggs://${gamse2}/baldi-1999`]: "Baldi'1999",
   [`gggs://${gamse2}/gmod-studio`]: "GMod Studio",
   [`gggs://${gamse2}/ffnkaeskjfhjsjhfas-remastered`]: "ffnkaeskjfhjsjhfas Remastered",
+  [`gggs://${gamse2}/baldi-plus-0147`]: "Baldi's Basics Plus v0.14.7",
   "gggs://settings": "Settings",
 [`gggs://${gamse2}`]: gamse,
   [`gggs://${gamse2}/baby-musical-instruments`]: "Baby Musical Instruments",
@@ -1445,6 +1446,13 @@ const catalog = [
     category: gamse2,
     image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/0e2eaabe7c612251da715be9b7a587a10816ad8e/Gmas/ffnkaeskjfhjsjhfasRemastered/card.png"
   },
+  {
+    title: "Baldi's Basics Plus v0.14.7",
+    description: "Open Baldi's Basics Plus, version 0.14.7.",
+    route: `gggs://${gamse2}/baldi-plus-0147`,
+    category: gamse2,
+    image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/2fd39c412c28b915fc9dd7071c35823c6eca4073/Gmas/BaldiPlus0147/card.jpg"
+  },
 
 {
   title: "about:blank",
@@ -1712,6 +1720,7 @@ src="https://cdn.jsdelivr.net/gh/kgkgtdy/gggsiscool@main/index.svg"
 // ---- Recommended games: remembers which games you open (in this browser only) and suggests related ones.
 const GAME_TAGS = {
   "baldi-plus": ["baldi", "school", "horror", "firstperson"],
+  "baldi-plus-0147": ["baldi", "school", "horror", "firstperson"],
   "ultra-rewrite-x": ["baldi", "mod", "school", "horror", "firstperson", "editor"],
   "minus-b": ["baldi", "mod", "school", "firstperson"],
   "t-cubed": ["baldi", "mod", "school", "firstperson"],
@@ -3492,6 +3501,40 @@ if (route === `gggs://${gamse2}/baldi-1999`) {
   }, { once: true });
 
   frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/Baldi1999/index.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/baldi-plus-0147`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Baldi's Basics Plus v0.14.7";
+  frame.allow = "fullscreen; autoplay; gamepad";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/BaldiPlus0147/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

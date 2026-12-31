@@ -325,7 +325,7 @@ function blobUrl(u) {
     }
     // -YELLOWDOORLOCK is a Brotli Unity build. Use the unpacked copies next to the original files, and give the loader a
     // usable base for StreamingAssets inside the game frame. All of this happens in memory.
-    if (/\/Gmas\/(MinusYellowDoorLock|67Plus1Minus1|BaldiPortalGun|ffnkaeskjfhjsjhfas|ffnkaeskjfhjsjhfasRemastered)\//.test(url)) {
+    if (/\/Gmas\/(MinusYellowDoorLock|67Plus1Minus1|BaldiPortalGun|ffnkaeskjfhjsjhfas|ffnkaeskjfhjsjhfasRemastered|BaldiPlus0147)\//.test(url)) {
       html = html.split('.data.br"').join('.data"').split('.wasm.br"').join('.wasm"').split('.framework.js.br"').join('.framework.js"');
       html = html.split("script.src = loaderUrl;").join("");
       const bootLock = function () {
@@ -335,7 +335,7 @@ function blobUrl(u) {
           config.frameworkUrl = js(t[1]);
           script.src = js(t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)"));
           // 67+1-1: Unity must not keep its files in the browser cache.
-          if (/67Plus1Minus1|BaldiPortalGun|ffnkaeskjfhjsjhfas/.test(document.baseURI)) config.cacheControl = function () { return "no-store"; };
+          if (/67Plus1Minus1|BaldiPortalGun|ffnkaeskjfhjsjhfas|BaldiPlus0147/.test(document.baseURI)) config.cacheControl = function () { return "no-store"; };
           if (/BaldiPortalGun/.test(document.baseURI) && matchMedia("(pointer: coarse)").matches) config.devicePixelRatio = 0.5;
           document.body.appendChild(script);
         }).catch(function (e) { alert("Could not load the game: " + e.message); });
@@ -666,7 +666,7 @@ function blobUrl(u) {
       html = html.replace(/<head[^>]*>/i, function (h) { return h + '<script>(' + liminalNet.toString() + ')()<\/script>'; });
     }
     // 67+1-1's page is a fixed 960x600 box. Make it fill its frame so fullscreen works (in memory only).
-    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|LiminalLine|ffnkaeskjfhjsjhfas|ffnkaeskjfhjsjhfasRemastered|Baldi1999)\//.test(url)) {
+    if (/\/Gmas\/(67Plus1Minus1|BaldiPortalGun|DreamThreshold|LiminalLine|ffnkaeskjfhjsjhfas|ffnkaeskjfhjsjhfasRemastered|Baldi1999|BaldiPlus0147)\//.test(url)) {
       html = html.replace("</head>", "<style>html,body{width:100%;height:100%;overflow:hidden;background:#000}" +
         "#unity-container{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important}" +
         "#unity-fullscreen-container{width:100%!important;height:100%!important}#unity-footer{display:none!important}</style></head>");
@@ -866,6 +866,7 @@ function blobUrl(u) {
         const FFNR_REF = "53da47879332ca7bb5cfa2578c6eca40e0da5b20";
         const WTD_REF = "677f339";
         const BALDI99_REF = "3d0a260ec26303e5a8eda8277deddad2ea76115d";
+        const BP0147_REF = "2fd39c412c28b915fc9dd7071c35823c6eca4073";
         const GMS_REF = "cd5bdba9e992f40f17beba40c9585287a45d9093";
         const EAGLER_REF = "34494da026636057c2d5c18fe0306d6ed955fa89";
         const LIMINAL_REF = "bbb3e7f06440aca6629b97f993cc5bfe08c01d6d";
@@ -887,6 +888,7 @@ function blobUrl(u) {
           .replace("/GmasGggs2/main/Gmas/GModStudio/", "/GmasGggs2/" + GMS_REF + "/Gmas/GModStudio/")
           .replace("/GmasGggs2/main/Gmas/Eaglercraft/", "/GmasGggs2/" + EAGLER_REF + "/Gmas/Eaglercraft/")
           .replace("/GmasGggs2/main/Gmas/Baldi1999/", "/GmasGggs2/" + BALDI99_REF + "/Gmas/Baldi1999/")
+          .replace("/GmasGggs2/main/Gmas/BaldiPlus0147/", "/GmasGggs2/" + BP0147_REF + "/Gmas/BaldiPlus0147/")
           .replace("/GmasGggs2/main/Gmas/LiminalLine/", "/GmasGggs2/" + LIMINAL_REF + "/Gmas/LiminalLine/"))
           .then((html) => {
             if (/\/WhatTheDogDoin\//.test(url)) {

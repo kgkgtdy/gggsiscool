@@ -5219,7 +5219,7 @@ const reader = response.body.getReader();
       (async () => {
         if (!isGGGSPlayer) return;
 
-        const dataParts = getParts(GMAS_BASE + "Gmas/Build/BaldiPlusNew.data", 5);
+        const dataParts = getParts("https://raw.githubusercontent.com/kgkgtdy/GmasGggs/c3399b6fe7a0068ae1296240b945f4af13cb9b9b/Gmas/Build/BaldiPlusNew.data", 5);
         const wasmParts = getParts(GMAS_BASE + "Gmas/Build/BaldiPlusNew.wasm", 2);
 
         const [dataUrl, wasmUrl] = await Promise.all([

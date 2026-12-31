@@ -840,6 +840,16 @@ function blobUrl(u) {
     }).toString() + ")()<\/script>" : "";
     const isEagler = /\/Gmas\/Eaglercraft\//.test(url);
     const eaglerTag = isEagler ? "<script>(" + (function () {
+      var base = document.baseURI;
+      var pending = [base + "join/eagler-join.js", base + "classes.js"];
+      var originalCurrent = Object.getOwnPropertyDescriptor(Document.prototype, "currentScript").get;
+      Object.defineProperty(document, "currentScript", {
+        configurable: true,
+        get: function () {
+          if (pending.length) return { src: pending.shift() };
+          return originalCurrent.call(document);
+        }
+      });
       var send = XMLHttpRequest.prototype.send, open = XMLHttpRequest.prototype.open;
       var SEGMENTS = 4, TOTAL = 63476056;
       XMLHttpRequest.prototype.open = function (m, u) {

@@ -332,7 +332,11 @@ function blobUrl(u) {
         var js = function (x) { return URL.createObjectURL(new Blob([x], { type: "text/javascript" })); };
         var text = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + " " + r.status); return r.text(); }); };
         Promise.all([text(loaderUrl), text(config.frameworkUrl)]).then(function (t) {
-          config.frameworkUrl = js(t[1]);
+          var fw = t[1];
+          var fwMark = 'Module["preRun"].push(function(){var unityFileSystemInit';
+          var fwText = 'Module["preRun"].push(function(){var base=Module["streamingAssetsUrl"];if(!base)return;["Subtitles_En.json","Subtitles_Fr.json","credits.txt","licenses.txt"].forEach(function(name){try{var url=base+"/"+name;var xhr=new XMLHttpRequest;xhr.open("GET",url,false);xhr.overrideMimeType("text/plain; charset=utf-8");xhr.send(null);if(xhr.status!==200)return;var full=("/"+url).replace(/\\/{2,}/g,"/");var dir=full.substring(0,full.lastIndexOf("/"));FS.createPath("/",dir.substring(1),true,true);FS.writeFile(full,xhr.responseText,{encoding:"utf8"})}catch(e){console.warn("StreamingAssets preload failed for "+name,e)}})});';
+          if (/BaldiPlus0147/.test(document.baseURI)) fw = fw.split(fwMark).join(fwText + fwMark);
+          config.frameworkUrl = js(fw);
           script.src = js(t[0].replace(/new URL\((\w+)\.streamingAssetsUrl,document\.URL\)/g, "new URL($1.streamingAssetsUrl,document.baseURI)"));
           // 67+1-1: Unity must not keep its files in the browser cache.
           if (/67Plus1Minus1|BaldiPortalGun|ffnkaeskjfhjsjhfas|BaldiPlus0147/.test(document.baseURI)) config.cacheControl = function () { return "no-store"; };

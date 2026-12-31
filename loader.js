@@ -838,7 +838,63 @@ function blobUrl(u) {
         return o.apply(this, a);
       };
     }).toString() + ")()<\/script>" : "";
-    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + obbyTag + euroTag + minusBTag + etFix + slopeTag + t3Tag + '<script>(' + shim.toString() + ')()<\/script>';
+    const isEagler = /\/Gmas\/Eaglercraft\//.test(url);
+    const eaglerTag = isEagler ? "<script>(" + (function () {
+      var send = XMLHttpRequest.prototype.send, open = XMLHttpRequest.prototype.open;
+      var SEGMENTS = 4, TOTAL = 63476056;
+      XMLHttpRequest.prototype.open = function (m, u) {
+        this.__eaglerUrl = String(u);
+        return open.apply(this, arguments);
+      };
+      XMLHttpRequest.prototype.send = function () {
+        var x = this, u = this.__eaglerUrl || "";
+        if (!/\/assets\.epk(\?|#|$)/.test(u)) return send.apply(this, arguments);
+        var base = u.replace(/[?#].*$/, "").replace(/assets\.epk$/, "assets.epk.parts/assets.epk.");
+        var chunks = [], got = 0, i = 0;
+        function fire(t, o) { x.dispatchEvent(new ProgressEvent(t, o || {})); }
+        function set(name, value) { Object.defineProperty(x, name, { configurable: true, get: function () { return value; } }); }
+        function finish(status, body) {
+          set("readyState", 4);
+          set("status", status);
+          set("statusText", status === 200 ? "OK" : "");
+          set("responseURL", u);
+          set("response", body);
+          set("responseText", typeof body === "string" ? body : "");
+          x.getAllResponseHeaders = function () { return "content-length: " + got + "\r\n"; };
+          x.getResponseHeader = function (h) { return /^content-length$/i.test(h) ? String(got) : null; };
+          fire("readystatechange");
+          if (status === 200) fire("progress", { lengthComputable: true, loaded: got, total: TOTAL });
+          fire(status === 200 ? "load" : "error");
+          fire("loadend", { lengthComputable: true, loaded: got, total: TOTAL });
+        }
+        function fail() { finish(0, null); }
+        function next() {
+          if (i >= SEGMENTS) {
+            var all = new Uint8Array(got), off = 0;
+            chunks.forEach(function (c) { all.set(new Uint8Array(c), off); off += c.byteLength; });
+            var rt = x.responseType, body;
+            if (rt === "blob") body = new Blob([all]);
+            else if (rt === "text" || rt === "") body = new TextDecoder().decode(all);
+            else if (rt === "json") body = JSON.parse(new TextDecoder().decode(all));
+            else body = all.buffer;
+            finish(200, body);
+            return;
+          }
+          fetch(base + i + ".seg").then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.arrayBuffer();
+          }).then(function (b) {
+            chunks.push(b);
+            got += b.byteLength;
+            i++;
+            fire("progress", { lengthComputable: true, loaded: got, total: TOTAL });
+            next();
+          }).catch(fail);
+        }
+        next();
+      };
+    }).toString() + ")()<\/script>" : "";
+    const tag = (ownBase ? "" : '<base href="' + new URL("./", url).href + '">') + trusted + obbyTag + euroTag + minusBTag + etFix + slopeTag + t3Tag + eaglerTag + '<script>(' + shim.toString() + ')()<\/script>';
     return /<head[^>]*>/i.test(html)
       ? html.replace(/<head[^>]*>/i, (head) => head + tag)
       : tag + html;
@@ -884,7 +940,7 @@ function blobUrl(u) {
         const BALDI99_REF = "3d0a260ec26303e5a8eda8277deddad2ea76115d";
         const BP0147_REF = "2fd39c412c28b915fc9dd7071c35823c6eca4073";
         const GMS_REF = "cd5bdba9e992f40f17beba40c9585287a45d9093";
-        const EAGLER_REF = "34494da026636057c2d5c18fe0306d6ed955fa89";
+        const EAGLER_REF = "cf5fd5d90b203979172c0a4f190ef4d71763336d";
         const LIMINAL_REF = "33267b1812c367df5644b08e08f95db8f9b1251d";
         const PDAY_REF = "83951c7c6bf913634100e4f078ce08824ba702e1";
         const GMODS_REF = "35485e20d65f860f6690f9094ffdff84f9a3495e";

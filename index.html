@@ -1007,6 +1007,7 @@ const titles = {
   [`gggs://${gamse2}/gmod-studio`]: "GMod Studio",
   [`gggs://${gamse2}/ffnkaeskjfhjsjhfas-remastered`]: "ffnkaeskjfhjsjhfas Remastered",
   [`gggs://${gamse2}/baldi-plus-0147`]: "Baldi's Basics Plus v0.14.7",
+  [`gggs://${gamse2}/eaglercraft-1-15-2`]: "Eaglercraft 1.15.2",
   "gggs://settings": "Settings",
 [`gggs://${gamse2}`]: gamse,
   [`gggs://${gamse2}/baby-musical-instruments`]: "Baby Musical Instruments",
@@ -1535,6 +1536,13 @@ const catalog = [
     route: `gggs://${gamse2}/baldi-plus-0147`,
     category: gamse2,
     image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/2fd39c412c28b915fc9dd7071c35823c6eca4073/Gmas/BaldiPlus0147/card.jpg"
+  },
+  {
+    title: "Eaglercraft 1.15.2",
+    description: "Minecraft 1.15.2 in your browser, single player and multiplayer. Has ads and multiplayer.",
+    route: `gggs://${gamse2}/eaglercraft-1-15-2`,
+    category: gamse2,
+    image: "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/cf5fd5d90b203979172c0a4f190ef4d71763336d/Gmas/Eaglercraft/card.jpg"
   },
 
 {
@@ -3308,6 +3316,40 @@ if (route === `gggs://${gamse2}/osoco-xmas`) {
   }, { once: true });
 
   frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/OSOCOXmas/game_en.html";
+  tab.view.append(frame);
+
+  tab.cleanup = () => {
+    frame.remove();
+    if (previousStyle === null) tab.view.removeAttribute("style");
+    else tab.view.setAttribute("style", previousStyle);
+  };
+  return;
+}
+
+if (route === `gggs://${gamse2}/eaglercraft-1-15-2`) {
+  const previousStyle = tab.view.getAttribute("style");
+
+  tab.view.style.position = "relative";
+  tab.view.style.overflow = "hidden";
+
+  const frame = document.createElement("iframe");
+  frame.className = "game-frame";
+  frame.title = "Eaglercraft 1.15.2";
+  frame.allow = "fullscreen; pointer-lock";
+  frame.allowFullscreen = true;
+
+  frame.style.position = "absolute";
+  frame.style.inset = "0";
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.style.display = "block";
+
+  frame.addEventListener("load", () => {
+    frame.focus();
+  }, { once: true });
+
+  frame.src = "https://raw.githubusercontent.com/kgkgtdy/GmasGggs2/main/Gmas/Eaglercraft/1.15.2/wasm/index.html";
   tab.view.append(frame);
 
   tab.cleanup = () => {

@@ -446,9 +446,20 @@ function blobUrl(u) {
           if (found.length !== sites.length) { console.warn("train patch skipped", found.length); return; }
           found.forEach(function (f) { bytes.set(f[1], f[0]); });
         };
+        // The Liminal Line: stops sat 260 m apart, too close for a long train, so one stop blocked the next from being built.
+        var wideStops = function (buffer) {
+          var bytes = new Uint8Array(buffer), p = "020c2003200b4300008243922004410374".match(/../g).map(function (x) { return parseInt(x, 16); }), at = -1, n = 0;
+          for (var i = bytes.indexOf(p[0]); i >= 0 && n < 2; i = bytes.indexOf(p[0], i + 1)) {
+            var j = 1;
+            while (j < p.length && bytes[i + j] === p[j]) j++;
+            if (j === p.length) { at = i; n++; }
+          }
+          if (n !== 1) { console.warn("stop spacing patch skipped", n); return; }
+          new DataView(buffer).setFloat32(at + 7, 420, true);
+        };
         var unzip = function (u, type) {
           return get(u).then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); })
-            .then(function (b) { if (u === config.codeUrl && /LiminalLine/.test(u)) { lightCarts(b); slimLight(b); randomStops(b); longTrain(b); } if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
+            .then(function (b) { if (u === config.codeUrl && /LiminalLine/.test(u)) { lightCarts(b); slimLight(b); randomStops(b); longTrain(b); wideStops(b); } if (u === config.codeUrl) fixFont(b); return URL.createObjectURL(new Blob([b], { type: type })); });
         };
         Promise.all([
           get(loaderUrl).then(function (r) { return r.text(); }),

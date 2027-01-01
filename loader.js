@@ -987,7 +987,7 @@ function blobUrl(u) {
           .replace("/GmasGggs2/main/Gmas/LiminalLine/", "/GmasGggs2/" + LIMINAL_REF + "/Gmas/LiminalLine/"))
           .then(async (html) => {
             if (/\/Gmas\/GD\//.test(url)) {
-              const wb = await getText("https://raw.githubusercontent.com/kgkgtdy/GmasGggs/1eabffa/Gmas/Webeode/webeode.js");
+              const wb = await getText("https://raw.githubusercontent.com/kgkgtdy/GmasGggs/a755bbc/Gmas/Webeode/webeode.js");
               html = html.replace("</body>", () => "<script>" + wb.split("</script").join("<\\/script") + "<\/script></body>");
             }
             if (/\/WhatTheDogDoin\//.test(url)) {
